@@ -48,7 +48,7 @@
   // Claire chat: local history, explicit context, server-side provider credentials.
   const CHAT_CONFIG_KEY="claire-chat-config-v1";
   let chatBusy=false;
-  function getChatConfig(){try{const saved=JSON.parse(localStorage.getItem(CHAT_CONFIG_KEY))||{};return {endpoint:saved.endpoint||""};}catch(e){return {endpoint:""};}}
+  function getChatConfig(){try{const saved=JSON.parse(localStorage.getItem(CHAT_CONFIG_KEY))||{};const clean={endpoint:saved.endpoint||""};if(saved.token)localStorage.setItem(CHAT_CONFIG_KEY,JSON.stringify(clean));return clean;}catch(e){return {endpoint:""};}}
   function saveChatConfig(config){localStorage.setItem(CHAT_CONFIG_KEY,JSON.stringify({endpoint:config.endpoint}));}
   function chatReady(){return Boolean(getChatConfig().endpoint);}
   function renderChat(){
@@ -66,7 +66,7 @@
   $("chatForm").addEventListener("submit",async e=>{
     e.preventDefault();if(chatBusy)return;
     const text=$("chatInput").value.trim();if(!text)return;
-    if(!chatReady()){setChatNotice("先に「設定」からAPI接続先とアプリ用トークンを登録してね。",true);return;}
+    if(!chatReady()){setChatNotice("先に「設定」からWorkerのURLを登録してね。",true);return;}
     const config=getChatConfig();
     data.chatMessages.push({role:"user",content:text,createdAt:new Date().toISOString()});$("chatInput").value="";save();renderChat();
     chatBusy=true;$("chatSend").disabled=true;$("chatSend").textContent="送信中…";setChatNotice("クレアが考えています…");
