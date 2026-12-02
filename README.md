@@ -11,7 +11,7 @@ Personal command-center PWA prototype.
 - Local task management (add, complete, filter, delete)
 - Project list management
 - Personal memo storage
-- JSON backup and restore
+- JSON backup and non-destructive merge import (existing tasks and memos are preserved)
 - Claire chat UI with local conversation history and a secure Cloudflare Workers AI adapter
 - In-app manual update check and reload control
 - Network-first service worker updates with offline fallback
