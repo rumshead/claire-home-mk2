@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="CLAIRE HOME — personal command center">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>CLAIRE HOME MK2</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="CLAIRE HOME">
+        <span class="brand-mark">C</span><span><b>CLAIRE</b><small>PERSONAL COMMAND CENTER</small></span>
+      </a>
+      <div class="top-actions"><span id="connection" class="status"><i></i> ONLINE</span><button id="exportBtn" class="icon-btn" aria-label="データを書き出す" title="データを書き出す">⇩</button></div>
+    </header>
+    <main>
+      <section id="home" class="hero panel">
+        <div class="hero-copy"><p class="eyebrow">YOUR PRIVATE WORKSPACE</p><h1>おかえりなさい。</h1><p class="hero-sub">今日も、ひとつずつ整えていこう。</p><div class="hero-meta"><span id="todayLabel"></span><span class="gold-dot">●</span><span>CLAIRE HOME MK2</span></div></div>
+        <div class="hero-orb" aria-hidden="true"><div class="orb-ring"></div><div class="orb-core">C</div></div>
+      </section>
+      <section class="stats-grid">
+        <article class="stat panel"><span>OPEN TASKS</span><strong id="openCount">0</strong><small>未完了タスク</small></article>
+        <article class="stat panel"><span>PROJECTS</span><strong id="projectCount">0</strong><small>進行中プロジェクト</small></article>
+        <article class="stat panel"><span>MEMOS</span><strong id="memoCount">0</strong><small>保存したメモ</small></article>
+      </section>
+      <nav class="tabs" aria-label="メインメニュー">
+        <button class="tab active" data-view="homeView">OVERVIEW</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="memoryView">MEMORY</button><button class="tab" data-view="settingsView">SETTINGS</button>
+      </nav>
+      <section id="homeView" class="view active">
+        <div class="section-heading"><div><p class="eyebrow">FOCUS</p><h2>今日のコマンドセンター</h2></div><span class="subtle">LOCAL WORKSPACE</span></div>
+        <div class="home-grid">
+          <article class="panel content-panel"><div class="panel-head"><h3>クイックタスク</h3><button class="text-btn" data-goto="tasksView">すべて見る →</button></div><form id="quickTaskForm" class="inline-form"><input id="quickTaskInput" maxlength="120" placeholder="次にやることを入力…" required><button class="primary-btn" type="submit">追加</button></form><ul id="homeTaskList" class="task-list"></ul><p id="homeTaskEmpty" class="empty">タスクはまだありません。</p></article>
+          <article class="panel content-panel"><div class="panel-head"><h3>プロジェクト</h3><button class="text-btn" data-goto="projectsView">管理する →</button></div><div id="homeProjectList" class="project-list"></div><p id="homeProjectEmpty" class="empty">プロジェクトを追加してみよう。</p></article>
+        </div>
+        <article class="panel note-panel"><div class="note-icon">✦</div><div><p class="eyebrow">CLAIRE'S NOTE</p><p>大きな計画も、今日の小さな一歩から。ここを、しょうたクンの仕事とアイデアを整える場所にしていこう。</p></div></article>
+      </section>
+      <section id="tasksView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">ACTION MANAGEMENT</p><h2>タスク</h2></div><span class="subtle">端末内に保存</span></div>
+        <article class="panel content-panel"><form id="taskForm" class="inline-form"><input id="taskInput" maxlength="120" placeholder="新しいタスク…" required><select id="taskPriority" aria-label="優先度"><option value="2">通常</option><option value="1">高</option><option value="3">低</option></select><button class="primary-btn">追加</button></form><div class="filter-row"><button class="filter active" data-filter="all">すべて</button><button class="filter" data-filter="open">未完了</button><button class="filter" data-filter="done">完了</button></div><ul id="taskList" class="task-list large"></ul><p id="taskEmpty" class="empty">表示するタスクはありません。</p></article>
+      </section>
+      <section id="projectsView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">WORKSPACES</p><h2>プロジェクト</h2></div><span class="subtle">個別の活動を整理</span></div>
+        <article class="panel content-panel"><form id="projectForm" class="inline-form"><input id="projectInput" maxlength="60" placeholder="プロジェクト名…" required><button class="primary-btn">作成</button></form><div id="projectList" class="project-list expanded"></div><p id="projectEmpty" class="empty">プロジェクトはまだありません。</p></article>
+      </section>
+      <section id="memoryView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">PERSONAL KNOWLEDGE</p><h2>メモリー</h2></div><span class="subtle">自分用のメモ</span></div>
+        <article class="panel content-panel"><form id="memoForm" class="stack-form"><input id="memoTitle" maxlength="80" placeholder="タイトル" required><textarea id="memoBody" rows="4" maxlength="3000" placeholder="残しておきたい情報やアイデア…" required></textarea><button class="primary-btn">メモを保存</button></form><div id="memoList" class="memo-list"></div><p id="memoEmpty" class="empty">保存したメモはありません。</p></article>
+      </section>
+      <section id="settingsView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">PREFERENCES & DATA</p><h2>設定</h2></div></div>
+        <article class="panel content-panel settings-list"><div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div><div><div><b>バックアップの復元</b><p>以前に書き出したJSONファイルを読み込みます。</p></div><label class="secondary-btn file-label">読み込む<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><div><div><b>この端末のデータ</b><p>ブラウザのローカルストレージに保存されます。別端末とは自動同期されません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div><div class="version-row"><span>CLAIRE HOME MK2</span><span>VERSION 0.2.0</span></div></article>
+        <article class="panel content-panel"><h3>現在の接続について</h3><p class="muted">このMK2はブラウザ内で動作するPWAです。Google Calendar・Todoist・ChatGPTとの連携や、クラウド同期・プッシュ通知はまだ接続されていません。ChatGPTとの会話から外部サービスを操作する機能とは別のものです。</p></article>
+      </section>
+    </main>
+    <footer>CLAIRE HOME MK2 <span>BUILT FOR YOUR NEXT STEP</span></footer>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
