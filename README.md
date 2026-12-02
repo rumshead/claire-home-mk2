@@ -24,7 +24,7 @@ Personal command-center PWA prototype.
 The app stores tasks, projects, memos, and chat history in this browser's localStorage. They are not uploaded to GitHub and are not automatically synchronized to another device. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
 
 ## Not connected yet
-Google Calendar and Todoist are not integrated yet. Live AI chat requires deploying the optional Cloudflare Worker and configuring its Workers AI binding and private app token; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
+Google Calendar and Todoist are not integrated yet. Live AI chat requires deploying the optional Cloudflare Worker, configuring its Workers AI binding, and protecting it with Cloudflare Access; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
 
 ## Development
 Static HTML/CSS/JavaScript. No build step required.
