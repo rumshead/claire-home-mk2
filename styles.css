@@ -74,3 +74,6 @@
 .task-item.done{opacity:.72}
 .detail-form input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transparent}
 @media(max-width:520px){.task-item.task-card{padding:11px}.task-open .task-name{font-size:12px}}
+
+/* Task workspace refinements */
+.task-project{display:inline-flex;align-self:start;width:max-content;max-width:100%;padding:3px 8px;border:1px solid #d9b87835;border-radius:20px;color:var(--gold2);font-size:9px;overflow-wrap:anywhere}.task-card .task-meta{display:block}.task-card .task-due{font-size:9px;color:var(--muted)}.detail-form select:focus,.detail-form input:focus,.detail-form textarea:focus{outline:1px solid var(--gold);outline-offset:1px}.step-row button{flex:0 0 auto}
