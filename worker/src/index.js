@@ -54,10 +54,10 @@ export default {
     if (!env.CLAIRE_APP_TOKEN || !safeEqual(auth, "Bearer " + env.CLAIRE_APP_TOKEN)) return json({ error: "Unauthorized" }, 401, allowed);
     if (!env.OPENAI_API_KEY) return json({ error: "Server AI key is not configured" }, 503, allowed);
 
-    const length = Number(request.headers.get("Content-Length") || 0);
-    if (length > 32000) return json({ error: "Request too large" }, 413, allowed);
+    const rawBody = await request.text();
+    if (rawBody.length > 32000) return json({ error: "Request too large" }, 413, allowed);
     let body;
-    try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, allowed); }
+    try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid JSON" }, 400, allowed); }
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 20) return json({ error: "Send between 1 and 20 messages" }, 400, allowed);
 
     const messages = [];
