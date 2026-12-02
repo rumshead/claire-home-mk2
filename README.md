@@ -44,4 +44,4 @@ Static HTML/CSS/JavaScript. No build step required.
 - Task detail on touch devices supports a rightward swipe from the left screen edge to close.
 - On touch devices, horizontal swipes navigate the main tabs in order (Overview, Tasks, Projects, Chat, Calendar, Memory); vertical scrolling and interactive controls are left alone.
 
-- Main-tab changes settle with a 560 ms, gentle directional ease-out transition after the swipe is released; the page does not track the finger horizontally.
+- Main-tab changes settle with a 800 ms, slow and gentle directional ease-out transition after the swipe is released; the page does not track the finger horizontally.
