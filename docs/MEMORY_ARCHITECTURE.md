@@ -77,3 +77,11 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - No background agent or autonomous external actions.
 - No automatic upload of the user's entire workspace.
 - No claims of cross-device synchronization.
+
+
+## Phase 2 — Memory review assistant (implemented in source)
+- A user-triggered action sends only the most recent 12 chat messages (each capped at 2,000 characters) to the authenticated Worker.
+- The Worker asks the configured Workers AI model for up to five candidate memories, applying conservative rules against guesses, transient details, and sensitive information.
+- Candidates remain temporary in the browser until the user explicitly accepts each one. Dismissed candidates are not saved.
+- This action uses Workers AI and may consume the account's included Free allocation. It never enables billing or switches to a paid model. If the free allocation is exhausted, the operation stops with an error.
+- No automatic/background extraction is performed.
