@@ -100,7 +100,7 @@ The example is a schema illustration, not real user calendar data. The backend s
 
 ## Phase 2A — Todoist shared task source (implemented foundation)
 
-Todoist is the shared task source for ChatGPT and CLAIRE HOME. ChatGPT uses its connected Todoist integration; the PWA uses a Cloudflare Worker endpoint. The Worker reads the Todoist API v1 using the server-side `TODOIST_API_TOKEN` secret. The PWA authenticates to the Worker through Cloudflare Access and does not receive the Todoist token.
+Todoist is the shared task source for ChatGPT and CLAIRE HOME. ChatGPT uses its connected Todoist integration; the PWA uses a Cloudflare Worker endpoint. The Worker reads the Todoist API v1 using the server-side `TODOIST_API_TOKEN` secret. The PWA authenticates to the Worker with a dedicated passphrase. The Worker issues a signed 12-hour bearer session; the PWA never receives the Todoist token. Cloudflare Zero Trust / Access is not required.
 
 The first milestone is intentionally read-only from Todoist into the PWA:
 - Fetch active tasks and projects.
