@@ -19,7 +19,7 @@ Personal command-center PWA prototype.
 - Password-authenticated, short-lived Worker sessions for PWA-to-Worker requests
 - Todoist read-only snapshot sync into the PWA without deleting local-only data
 - AM 07:00 and PM 15:00 first-open refresh checkpoints for daily briefing data
-- Apple Health shortcut JSON import for steps, walking/cycling distance, sleep, active energy, and commute summaries (local-only)
+- Apple Health shortcut JSON import for daily health metrics, commute summaries, and individual workout sessions (including Strava-synced sessions when exported by the Shortcut; local-only)
 - In-app manual update check and reload control
 - Network-first service worker updates with offline fallback
 - PWA manifest and app icon
@@ -51,7 +51,7 @@ Static HTML/CSS/JavaScript. No build step required.
 
 ### Apple Health import format
 
-The iOS Shortcut should save a JSON file containing one daily snapshot. Supported fields: `date` (YYYY-MM-DD), `steps`, `walkingDistanceKm`, `cyclingDistanceKm`, `sleepHours`, `activeEnergyKcal`, and optional `commute[]` entries with `mode`, `label`, `origin`, `destination`, `routeSummary`, `distanceKm`, and `durationMinutes`. Import the file from Claire’s Topics. The app retains up to 30 daily snapshots locally.
+The iOS Shortcut should save a JSON file containing one daily snapshot. Supported fields: `date` (YYYY-MM-DD), `steps`, `walkingDistanceKm`, `cyclingDistanceKm`, `sleepHours`, `activeEnergyKcal`, optional `commute[]`, and optional `workouts[]` entries with `type`, `name`, `startTime`, `distanceKm`, `durationMinutes`, `activeEnergyKcal`, `routeSummary`, and `source`. Strava workouts can be shown when they are synced into Apple Health and the user-created Shortcut exports those workout fields. This does not provide raw GPS route coordinates; only a text route summary is stored. Import the file from Claire’s Topics. The app retains up to 30 daily snapshots locally.
 
 
 ### Google Calendar setup
