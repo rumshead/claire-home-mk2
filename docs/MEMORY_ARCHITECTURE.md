@@ -94,3 +94,11 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - The selected room sends only its recent conversation, concise task/project background, its room memory, and eligible confirmed shared/project memories to the authenticated Worker.
 - Existing tasks are migrated in place with room defaults; task IDs and existing task fields are preserved.
 - All room data remains in browser localStorage. No new paid service, database, or Cloudflare billing feature is introduced.
+
+
+## Phase 5 — Embedded task mini chat (implemented in source)
+- Each task detail view embeds a compact chat composer and the latest six messages from that task's room.
+- Mini chat and the full chat view use the exact same `task.chatMessages` transcript; there is no second transcript or synchronization job.
+- Sending from a task detail view uses the existing authenticated `/chat` Worker endpoint and sends the same bounded task/project context and eligible confirmed memories as the full chat view.
+- The full-chat shortcut selects that task's room before opening the chat view, so the conversation continues in place.
+- Mini chat remains local-first and is included in the existing JSON backup because it is stored with its task. No paid service, database, deployment, or billing change is required.
