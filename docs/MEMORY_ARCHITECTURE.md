@@ -140,3 +140,7 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 
 
 - Health trend display shows the rolling seven-day averages for imported steps, sleep, and cycling distance when those samples are available. Optional commute entries may include origin, destination, distance, duration, and a short route description; this is a summary, not a GPS track.
+
+
+- A foreground-return check listens for `visibilitychange` and `pageshow`, so a PWA left in the background can run the 07:00/15:00 checkpoint on return. A lock prevents overlapping refreshes.
+- The Claire’s Desk note may gently flag a short imported sleep duration, but this is a non-medical reminder only. No health assessment or diagnosis is performed.
