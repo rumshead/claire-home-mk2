@@ -180,10 +180,17 @@
   function renderRoomSelector(){const select=$("chatRoomSelect");if(!select)return;const current=activeTaskId||"";select.innerHTML='<option value="">共通ルーム</option>'+data.tasks.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");select.value=current;const task=activeRoomTask();const chat=$("chatView");if(chat){const color=task?.roomColor||"#b9965b";chat.style.setProperty("--room-accent",color);chat.style.setProperty("--room-glow",color+"33");chat.style.setProperty("--room-wash",color+"18");}const caption=$("chatRoomCaption");if(caption)caption.textContent=task?(data.projects.find(p=>p.id===task.projectId)?.name||"タスク専用ルーム")+" · 専用の会話と記憶":"共通の会話 · タスクを選ぶと専用ルームに切り替わります";}
   $("chatRoomSelect").addEventListener("change",e=>selectRoom(e.target.value));
   function renderChat(){
-    renderRoomSelector();const root=$("chatMessages");if(!root)return;const messages=activeMessages();
-    if(!messages.length){const task=activeRoomTask();root.innerHTML=task?`<div class="chat-empty"><b>${esc(task.title)}の部屋へようこそ。</b><p>このタスク専用の会話です。背景・会話履歴・部屋の記憶は、ほかのタスクとは分けて保存されます。</p></div>`:'<div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。設定でWorkerのURLを登録し、専用パスフレーズでログインするとAIチャットが使えるよ。</p></div>';return;}
-    root.innerHTML=messages.map(m=>'<div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。設定でWorkerのURLを登録し、専用パスフレーズでログインするとAIチャットが使えるよ。</p></div>';return;}
-    root.innerHTML=messages.map(m=>'<div class="chat-message '+(m.role==="user"?"user":"assistant")+'"><span class="chat-role">'+(m.role==="user"?"しょうたクン":"CLAIRE")+'</span><div class="chat-bubble">'+esc(m.content).replace(/\n/g,"<br>")+'</div><time>'+esc(new Date(m.createdAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))+'</time></div>').join("");
+    renderRoomSelector();
+    const root=$("chatMessages");if(!root)return;
+    const messages=activeMessages();
+    if(!messages.length){
+      const task=activeRoomTask();
+      root.innerHTML=task
+        ? `<div class="chat-empty"><b>${esc(task.title)}の部屋へようこそ。</b><p>このタスク専用の会話です。背景・会話履歴・部屋の記憶は、ほかのタスクとは分けて保存されます。</p></div>`
+        : '<div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。設定でWorkerのURLを登録し、専用パスフレーズでログインするとAIチャットが使えるよ。</p></div>';
+      return;
+    }
+    root.innerHTML=messages.map(m=>'<div class="chat-message '+(m.role==="user"?"user":"assistant")+'"><span class="chat-role">'+(m.role==="user"?"しょうたクン":"CLAIRE")+'</span><div class="chat-bubble">'+esc(m.content).replace(/\\n/g,"<br>")+'</div><time>'+esc(new Date(m.createdAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))+'</time></div>').join("");
     root.scrollTop=root.scrollHeight;
   }
   function setChatNotice(message,error=false){const n=$("chatNotice");if(n){n.textContent=message;n.classList.toggle("error",error);}}
