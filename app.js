@@ -41,7 +41,7 @@
   function exportData(){const backup={...data};delete backup.chatConfig;const blob=new Blob([JSON.stringify({schema:"claire-home-mk2",version:3,exportedAt:new Date().toISOString(),data:backup},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="claire-home-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);notify("バックアップを書き出したよ");}
   $("exportBtn").addEventListener("click",exportData);$("settingsExport").addEventListener("click",exportData);
   $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const d=parsed.data||parsed;if(!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.memos))throw new Error("invalid");if(!confirm("現在のデータを読み込んだ内容で置き換えますか？"))return;data={...d,chatMessages:Array.isArray(d.chatMessages)?d.chatMessages:[]};save();notify("バックアップを復元したよ");}catch(err){alert("読み込めないファイルです。CLAIRE HOMEのJSONバックアップを選んでね。");}finally{e.target.value="";}});
-  $("resetBtn").addEventListener("click",()=>{if(confirm("すべてのタスク・プロジェクト・メモを削除します。続けますか？")&&confirm("この操作は取り消せません。本当に消去しますか？")){data=structuredClone(initial);save();notify("初期状態に戻したよ");}});
+  $("resetBtn").addEventListener("click",()=>{if(confirm("すべてのタスク・プロジェクト・メモを削除します。続けますか？")&&confirm("この操作は取り消せません。本当に消去しますか？")){data={...structuredClone(initial),chatMessages:[]};save();renderChat();notify("初期状態に戻したよ");}});
   function online(){const on=navigator.onLine;$("connection").innerHTML=on?"<i></i> ONLINE":"<i style='background:#d9b878'></i> OFFLINE";}
   window.addEventListener("online",online);window.addEventListener("offline",online);online();render();
 
@@ -93,5 +93,6 @@
     try{const r=await fetch(c.endpoint+"/health",{headers:{"Authorization":"Bearer "+c.token}});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"HTTP "+r.status);$("chatConfigStatus").textContent="接続成功。クレアのAPIは応答しています。";}catch(err){$("chatConfigStatus").textContent="接続できませんでした："+err.message;}
   });
   initChatSettings();
-\n  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
