@@ -11,7 +11,8 @@ Personal command-center PWA prototype.
 - Personal memo storage
 - JSON backup and restore
 - Claire chat UI with local conversation history and a secure Cloudflare Workers AI adapter
-- Offline shell caching through a service worker
+- In-app manual update check and reload control
+- Network-first service worker updates with offline fallback
 - PWA manifest and app icon
 
 ## Deploy with GitHub Pages
