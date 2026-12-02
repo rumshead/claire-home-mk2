@@ -20,14 +20,14 @@ function json(data, status) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     if (origin && origin !== "https://rumshead.github.io") return new Response("Forbidden origin", { status: 403 });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
 
     // Cloudflare Access must be enabled for ALL traffic on this Worker.
-    // This header check is a deployment-safety check, not JWT validation.
-    if (!request.headers.has("Cf-Access-Jwt-Assertion")) {
+    // ctx.access is populated by Cloudflare only after Access authenticates the request.
+    if (!ctx.access) {
       return json({ error: "Cloudflare Access is not protecting this Worker." }, 403);
     }
 
