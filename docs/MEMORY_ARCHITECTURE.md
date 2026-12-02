@@ -126,3 +126,14 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - Swiping selects the adjacent main tab after the gesture is released; the document/page itself does not translate with the finger.
 - The incoming view uses a subtle 800 ms slow directional ease-out settle (small horizontal offset, restrained opacity, and barely perceptible blur), then returns to its resting position.
 - Reduced-motion preferences disable the transition. The tab order and gesture thresholds remain unchanged.
+
+
+## Claire’s Topics — daily briefing and personal data boundaries
+
+- The former Overview page is now Claire’s Topics: today's Google Calendar events, local/Todoist open tasks, health snapshots, commute summaries, and Claire's local rule-based notes.
+- A refresh checkpoint is recorded once per local calendar day after 07:00 and once after 15:00. The app refreshes only when opened; it is not a background agent. If first opened after 15:00, the afternoon checkpoint is run.
+- Todoist refresh is attempted only when its existing Worker endpoint and authenticated session are available. No new paid service or billing capability is introduced.
+- Google Calendar access is read-only via Google Identity Services and the Calendar API. The OAuth client ID is public configuration; access tokens are held in memory and are not written to localStorage. After a cold app launch, the user may need to re-authorize before live events can be refreshed. Cached event summaries are local.
+- Apple Health data is imported from a user-created iOS Shortcut JSON export. The PWA accepts date, steps, walking distance, cycling distance, sleep duration, active energy, and optional commute summaries. Up to 30 daily snapshots are retained locally.
+- Health and commute data are sensitive. They remain in local browser storage, are included only in a user-requested local backup, and are never sent to the Worker or AI chat by the briefing feature.
+- Briefing text is generated locally from available schedule and task summaries. It does not consume Workers AI allocation. Missing integrations are shown as unavailable rather than fabricated.
