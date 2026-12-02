@@ -104,6 +104,26 @@
   detailDialog.addEventListener("submit",e=>{e.preventDefault();const f=e.target;if(f.id==="taskMiniChatForm"){const task=data.tasks.find(x=>x.id===f.dataset.taskId);const message=new FormData(f).get("miniMessage").trim();if(task&&message)sendTaskMiniChat(task.id,message);return;}if(f.id==="taskDetailForm"){const t=data.tasks.find(x=>x.id===f.dataset.taskId);if(!t)return;const v=new FormData(f);const nextProgress=t.steps?.length?taskProgress(t):Number(v.get("progress")||0);Object.assign(t,{title:v.get("title").trim(),description:v.get("description"),dueDate:v.get("dueDate"),priority:Number(v.get("priority")),projectId:v.get("projectId")||null,notes:v.get("notes"),roomMemory:v.get("roomMemory")||"",progress:nextProgress,done:t.steps?.length?Boolean(t.steps.length&&t.steps.every(s=>s.done)):nextProgress>=100,nextAction:v.get("nextAction")||"",updatedAt:new Date().toISOString()});save();openTask(t.id);notify("タスクを更新したよ");}else if(f.id==="stepForm"){const t=data.tasks.find(x=>x.id===f.dataset.taskId);const title=new FormData(f).get("stepTitle").trim();if(t&&title){t.steps=Array.isArray(t.steps)?t.steps:[];t.steps.push({title,done:false});t.done=false;t.updatedAt=new Date().toISOString();save();openTask(t.id);}}else if(f.id==="projectDetailForm"){const p=data.projects.find(x=>x.id===f.dataset.projectId);if(!p)return;const v=new FormData(f);p.name=v.get("name").trim();p.description=v.get("description");save();openProject(p.id);notify("プロジェクトを更新したよ");}else if(f.id==="projectTaskForm"){const p=data.projects.find(x=>x.id===f.dataset.projectId);const title=new FormData(f).get("title").trim();if(p&&title){addTask(title,2,p.id);openProject(p.id);}}});
   detailDialog.addEventListener("input",e=>{if(e.target.name==="progress"){const out=e.target.closest("label")?.querySelector(".range-value");if(out)out.textContent=e.target.value+"%";}});detailDialog.addEventListener("change",e=>{const c=e.target.closest("[data-step-task]");if(c){const t=data.tasks.find(x=>x.id===c.dataset.stepTask);if(t&&t.steps?.[Number(c.dataset.stepIndex)]){t.steps[Number(c.dataset.stepIndex)].done=c.checked;t.done=t.steps.length>0&&t.steps.every(s=>s.done);t.updatedAt=new Date().toISOString();save();openTask(t.id);}}});
   detailDialog.addEventListener("click",e=>{const d=e.target.closest("[data-delete-step]");if(d){const t=data.tasks.find(x=>x.id===d.dataset.deleteStep);if(t){t.steps.splice(Number(d.dataset.stepIndex),1);t.done=t.steps.length>0&&t.steps.every(s=>s.done);t.updatedAt=new Date().toISOString();save();openTask(t.id);}}const done=e.target.closest("[data-toggle-detail]");if(done){const t=data.tasks.find(x=>x.id===done.dataset.toggleDetail);if(t){t.done=!t.done;if(t.steps?.length)t.steps.forEach(s=>s.done=t.done);if(t.done)t.progress=100;else if(!t.steps?.length)t.progress=Math.min(Number(t.progress)||0,95);t.updatedAt=new Date().toISOString();save();openTask(t.id);}}});
+  // Allow a horizontal swipe between the Overview and Memory views on touch devices.
+  const mainContent=document.querySelector("main");
+  let homeMemorySwipe=null;
+  if(mainContent){
+    mainContent.addEventListener("pointerdown",e=>{
+      if(e.pointerType!=="touch"||e.target.closest("button,a,input,textarea,select,[contenteditable='true'],dialog"))return;
+      const activeView=document.querySelector(".view.active");
+      if(!activeView||!["homeView","memoryView"].includes(activeView.id))return;
+      homeMemorySwipe={view:activeView.id,x:e.clientX,y:e.clientY};
+    },{passive:true});
+    mainContent.addEventListener("pointerup",e=>{
+      if(!homeMemorySwipe||e.pointerType!=="touch")return;
+      const start=homeMemorySwipe;homeMemorySwipe=null;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.35)return;
+      if(start.view==="homeView"&&dx<0)showView("memoryView");
+      else if(start.view==="memoryView"&&dx>0)showView("homeView");
+    },{passive:true});
+    mainContent.addEventListener("pointercancel",()=>{homeMemorySwipe=null;},{passive:true});
+  }
   document.addEventListener("click",e=>{
     const taskChatOpen=e.target.closest("[data-open-task-chat]");if(taskChatOpen){selectRoom(taskChatOpen.dataset.openTaskChat);showView("chatView");return;}
     const taskOpen=e.target.closest("[data-open-task]");if(taskOpen){openTask(taskOpen.dataset.openTask);return;}
