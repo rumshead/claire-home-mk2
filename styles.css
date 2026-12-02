@@ -11,3 +11,15 @@
 .connection-pill i{width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .calendar-steps{padding-left:20px;color:#c2cbd6;font-size:11px;line-height:2}
 @media(max-width:700px){.calendar-connect{align-items:flex-start;gap:14px;padding:19px}.calendar-symbol{width:48px;height:48px;flex-basis:48px;font-size:27px;border-radius:14px}}
+.chat-panel{max-width:820px;margin:0 auto;padding:0;overflow:hidden}
+.chat-header{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}
+.chat-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e6c98f,#987747);color:#172236;font:25px Georgia,serif}
+.chat-header b{display:block;font-size:13px;font-weight:600}.chat-header small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.chat-status{margin-left:auto;color:var(--gold2);font-size:9px;letter-spacing:.12em}.chat-status i{display:inline-block;width:6px;height:6px;background:var(--gold);border-radius:50%;margin-right:6px}
+.chat-welcome{padding:46px 28px 34px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#d9b87812,transparent 70%)}
+.chat-welcome h3{font-size:22px;font-weight:500;margin:0 0 12px}.chat-welcome p:last-child{font-size:12px;line-height:1.9;color:#bdc7d4;max-width:480px;margin:0 auto}
+.chat-setup{margin:0 22px 20px;padding:17px 18px;border:1px solid #d9b87844;border-radius:12px;background:#d9b87808}.chat-setup b{font-size:12px;color:var(--gold2)}
+.chat-setup p{font-size:11px;line-height:1.8;color:#bdc7d4;margin:8px 0}.chat-setup span{font-size:9px;color:var(--muted)}
+.chat-composer{display:flex;gap:8px;padding:0 22px}.chat-composer input{flex:1;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#0c1625;color:var(--muted);font-size:11px}
+.chat-composer button{border:0;border-radius:10px;padding:0 18px;background:#28374c;color:#8d9caf;font-size:11px}.chat-privacy{text-align:center;font-size:9px;color:var(--muted);padding:14px 10px 18px;margin:0}
+@media(max-width:700px){.chat-welcome{padding:35px 20px 26px}.chat-welcome h3{font-size:19px}.chat-setup{margin:0 14px 16px;padding:14px}.chat-composer{padding:0 14px}}
