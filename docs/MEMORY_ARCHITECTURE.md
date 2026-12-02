@@ -114,3 +114,5 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - Header, navigation, cards, task mini chat, and task detail dialog use reduced spacing while preserving readable text and touch targets.
 - Task detail dialogs fit within the dynamic viewport and respect iPhone safe-area insets; vertical scrolling remains available.
 - Desktop spacing and layout remain unchanged.
+
+- On mobile, the task detail dialog itself is fixed to the safe-area viewport with a strict inline width; only vertical scrolling is allowed inside it. Its header, mini-chat header, and form controls are constrained to the dialog's content width.
