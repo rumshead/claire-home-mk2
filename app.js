@@ -17,8 +17,8 @@
   function render(){
     const open=data.tasks.filter(t=>!t.done).length;
     $("openCount").textContent=open;$("projectCount").textContent=data.projects.length;$("memoCount").textContent=data.memos.length;
-    const homeTasks=data.tasks.filter(t=>!t.done).slice(0,5);$("homeTaskList").innerHTML=homeTasks.map(taskMarkup).join("");$("homeTaskEmpty").hidden=homeTasks.length>0;
-    $("taskList").innerHTML=data.tasks.filter(t=>filter==="all"||(filter==="open"?!t.done:t.done)).map(taskMarkup).join("");$("taskEmpty").hidden=$("taskList").children.length>0;
+    const taskOrder=(a,b)=>(a.priority||2)-(b.priority||2)||(a.dueDate||"9999-12-31").localeCompare(b.dueDate||"9999-12-31")||String(b.updatedAt||b.createdAt||"").localeCompare(String(a.updatedAt||a.createdAt||""));const homeTasks=data.tasks.filter(t=>!t.done).sort(taskOrder).slice(0,5);$("homeTaskList").innerHTML=homeTasks.map(taskMarkup).join("");$("homeTaskEmpty").hidden=homeTasks.length>0;
+    $("taskList").innerHTML=data.tasks.filter(t=>filter==="all"||(filter==="open"?!t.done:t.done)).sort(taskOrder).map(taskMarkup).join("");$("taskEmpty").hidden=$("taskList").children.length>0;
     $("homeProjectList").innerHTML=data.projects.slice(0,4).map(projectMarkup).join("");$("homeProjectEmpty").hidden=data.projects.length>0;
     $("projectList").innerHTML=data.projects.map(projectMarkup).join("");$("projectEmpty").hidden=data.projects.length>0;
     $("memoList").innerHTML=data.memos.slice().reverse().map(m=>`<article class="memo-card"><button class="delete-btn" data-delete-memo="${m.id}" aria-label="削除">×</button><h4>${esc(m.title)}</h4><p>${esc(m.body)}</p><small>${esc(m.date)}</small></article>`).join("");$("memoEmpty").hidden=data.memos.length>0;
