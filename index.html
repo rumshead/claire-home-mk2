@@ -29,7 +29,7 @@
         <article class="stat panel"><span>MEMOS</span><strong id="memoCount">0</strong><small>保存したメモ</small></article>
       </section>
       <nav class="tabs" aria-label="メインメニュー">
-        <button class="tab active" data-view="homeView">OVERVIEW</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="memoryView">MEMORY</button><button class="tab" data-view="settingsView">SETTINGS</button>
+        <button class="tab active" data-view="homeView">OVERVIEW</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="calendarView">CALENDAR</button><button class="tab" data-view="memoryView">MEMORY</button><button class="tab" data-view="settingsView">SETTINGS</button>
       </nav>
       <section id="homeView" class="view active">
         <div class="section-heading"><div><p class="eyebrow">FOCUS</p><h2>今日のコマンドセンター</h2></div><span class="subtle">LOCAL WORKSPACE</span></div>
@@ -47,13 +47,21 @@
         <div class="section-heading"><div><p class="eyebrow">WORKSPACES</p><h2>プロジェクト</h2></div><span class="subtle">個別の活動を整理</span></div>
         <article class="panel content-panel"><form id="projectForm" class="inline-form"><input id="projectInput" maxlength="60" placeholder="プロジェクト名…" required><button class="primary-btn">作成</button></form><div id="projectList" class="project-list expanded"></div><p id="projectEmpty" class="empty">プロジェクトはまだありません。</p></article>
       </section>
+      <section id="calendarView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">SCHEDULE & TIME</p><h2>カレンダー</h2></div><span class="subtle">GOOGLE CALENDAR · 準備中</span></div>
+        <article class="panel content-panel calendar-connect">
+          <div class="calendar-symbol" aria-hidden="true">◷</div>
+          <div class="calendar-copy"><p class="eyebrow">CONNECTION STATUS</p><h3>まだ接続されていません</h3><p class="muted">ここに今日の予定と今後7日間のスケジュールを表示する予定です。現在はGoogleカレンダーの情報を取得していません。</p><span class="connection-pill"><i></i> NOT CONNECTED</span></div>
+        </article>
+        <article class="panel content-panel"><h3>次のステップ</h3><ol class="calendar-steps"><li>安全な認証用バックエンドを用意</li><li>Googleカレンダーを読み取り専用で接続</li><li>予定の表示・更新時刻・接続状態を実装</li></ol><p class="muted">認証情報はこの公開サイトやブラウザ内には保存しません。</p></article>
+      </section>
       <section id="memoryView" class="view">
         <div class="section-heading"><div><p class="eyebrow">PERSONAL KNOWLEDGE</p><h2>メモリー</h2></div><span class="subtle">自分用のメモ</span></div>
         <article class="panel content-panel"><form id="memoForm" class="stack-form"><input id="memoTitle" maxlength="80" placeholder="タイトル" required><textarea id="memoBody" rows="4" maxlength="3000" placeholder="残しておきたい情報やアイデア…" required></textarea><button class="primary-btn">メモを保存</button></form><div id="memoList" class="memo-list"></div><p id="memoEmpty" class="empty">保存したメモはありません。</p></article>
       </section>
       <section id="settingsView" class="view">
         <div class="section-heading"><div><p class="eyebrow">PREFERENCES & DATA</p><h2>設定</h2></div></div>
-        <article class="panel content-panel settings-list"><div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div><div><div><b>バックアップの復元</b><p>以前に書き出したJSONファイルを読み込みます。</p></div><label class="secondary-btn file-label">読み込む<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><div><div><b>この端末のデータ</b><p>ブラウザのローカルストレージに保存されます。別端末とは自動同期されません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div><div class="version-row"><span>CLAIRE HOME MK2</span><span>VERSION 0.2.0</span></div></article>
+        <article class="panel content-panel settings-list"><div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div><div><div><b>バックアップの復元</b><p>以前に書き出したJSONファイルを読み込みます。</p></div><label class="secondary-btn file-label">読み込む<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><div><div><b>この端末のデータ</b><p>ブラウザのローカルストレージに保存されます。別端末とは自動同期されません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div><div class="version-row"><span>CLAIRE HOME MK2</span><span>VERSION 0.3.0</span></div></article>
         <article class="panel content-panel"><h3>現在の接続について</h3><p class="muted">このMK2はブラウザ内で動作するPWAです。Google Calendar・Todoist・ChatGPTとの連携や、クラウド同期・プッシュ通知はまだ接続されていません。ChatGPTとの会話から外部サービスを操作する機能とは別のものです。</p></article>
       </section>
     </main>
