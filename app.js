@@ -51,7 +51,52 @@
     const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;render();}
   });
   function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"});}
+  let updateReloadRequested = false;
+  async function checkForAppUpdate(){
+    const button=$("updateAppBtn");
+    if(button)button.disabled=true;
+    try{
+      if(!("serviceWorker" in navigator)){
+        notify("この環境ではアプリの自動更新に対応していません。ページを再読み込みしてください。");
+        return;
+      }
+      notify("最新バージョンを確認中…");
+      let registration=await navigator.serviceWorker.getRegistration();
+      if(!registration)registration=await navigator.serviceWorker.register("./sw.js");
+      const previousActive=registration.active;
+      await registration.update();
+      let installing=registration.installing;
+      if(installing){
+        await new Promise(resolve=>{
+          const finish=()=>resolve();
+          installing.addEventListener("statechange",()=>{
+            if(installing.state==="activated"||installing.state==="redundant")finish();
+          });
+          if(installing.state==="activated"||installing.state==="redundant")finish();
+          setTimeout(finish,12000);
+        });
+      }
+      registration=await navigator.serviceWorker.getRegistration()||registration;
+      if(registration.active && registration.active!==previousActive){
+        updateReloadRequested=true;
+        notify("更新を適用したよ。画面を読み込み直すね。");
+        setTimeout(()=>window.location.reload(),500);
+      }else{
+        notify("最新版です。更新はありません。");
+      }
+    }catch(error){
+      notify("更新を確認できませんでした。通信状態を確認してね。");
+    }finally{
+      if(button)button.disabled=false;
+    }
+  }
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(updateReloadRequested)window.location.reload();
+    });
+  }
   function exportData(){const backup={...data};delete backup.chatConfig;const blob=new Blob([JSON.stringify({schema:"claire-home-mk2",version:3,exportedAt:new Date().toISOString(),data:backup},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="claire-home-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);notify("バックアップを書き出したよ");}
+  $("updateAppBtn").addEventListener("click",checkForAppUpdate);
   $("exportBtn").addEventListener("click",exportData);$("settingsExport").addEventListener("click",exportData);
   $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const d=parsed.data||parsed;if(!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.memos))throw new Error("invalid");if(!confirm("現在のデータを読み込んだ内容で置き換えますか？"))return;data={...d,chatMessages:Array.isArray(d.chatMessages)?d.chatMessages:[]};save();notify("バックアップを復元したよ");}catch(err){alert("読み込めないファイルです。CLAIRE HOMEのJSONバックアップを選んでね。");}finally{e.target.value="";}});
   $("resetBtn").addEventListener("click",()=>{if(confirm("すべてのタスク・プロジェクト・メモを削除します。続けますか？")&&confirm("この操作は取り消せません。本当に消去しますか？")){data={...structuredClone(initial),chatMessages:[]};save();renderChat();notify("初期状態に戻したよ");}});
