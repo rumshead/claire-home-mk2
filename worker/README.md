@@ -14,7 +14,7 @@ This Worker uses Cloudflare Workers AI directly. It does not call OpenAI or any 
 
 - **Cloudflare Access is mandatory.** Protect this Worker behind Access for **All traffic**, and create an Allow policy for the user's own email address.
 - The app uses the Cloudflare Access browser session cookie. It stores no shared API token or password.
-- The Worker rejects requests missing Cloudflare's Access JWT assertion header as a deployment-safety check. Cloudflare Access itself must enforce authentication; the header-presence check is not a substitute for Access.
+- The Worker checks `ctx.access`, which Cloudflare populates only after Access authenticates the request.
 - The app sends a simple cross-origin request (`text/plain`) to avoid an unauthenticated CORS preflight. The Worker only allows the GitHub Pages origin and credentialed requests.
 - Safari/iOS may restrict third-party cookies. If login succeeds but the app cannot connect, check browser cookie settings; we may need to adjust the hosting/authentication architecture.
 
