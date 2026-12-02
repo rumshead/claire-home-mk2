@@ -53,3 +53,24 @@
 .detail-dialog[open]::backdrop{background:#030914c9;backdrop-filter:blur(4px)}
 .task-open,.project-open{cursor:pointer;-webkit-appearance:none;appearance:none}
 .task-open:focus-visible,.project-open:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+
+/* Clear command-center task cards */
+.task-list{display:grid;gap:10px}
+.task-item.task-card{display:block;padding:12px 13px;background:#0d1827;border:1px solid #ffffff12;border-radius:13px}
+.task-card-top,.task-card-bottom{display:flex;align-items:center;gap:10px}
+.task-card-top{justify-content:space-between;margin-bottom:7px}
+.task-priority,.task-state,.task-due,.task-done-toggle{font-size:10px;color:var(--muted)}
+.task-priority{color:var(--gold2);font-weight:600}
+.task-state{padding:3px 8px;border:1px solid var(--line);border-radius:20px}
+.task-open{width:100%;gap:7px}
+.task-open .task-name{font-size:13px;font-weight:600;line-height:1.5}
+.task-progress-line{display:flex;align-items:center;gap:9px}
+.task-progress-line .progress-track{flex:1;margin:2px 0;height:7px}
+.task-progress-line>b{font-size:11px;color:var(--gold2);min-width:34px;text-align:right}
+.task-meta{font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.task-card-bottom{justify-content:flex-end;margin-top:7px}
+.task-done-toggle{margin-right:auto;display:flex;align-items:center;gap:5px}
+.task-done-toggle input{accent-color:var(--gold)}
+.task-item.done{opacity:.72}
+.detail-form input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transparent}
+@media(max-width:520px){.task-item.task-card{padding:11px}.task-open .task-name{font-size:12px}}
