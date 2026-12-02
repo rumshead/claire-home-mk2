@@ -50,12 +50,12 @@
       <section id="chatView" class="view">
         <div class="section-heading"><div><p class="eyebrow">YOUR AI COMPANION</p><h2>クレアとトーク</h2></div><span class="subtle">PRIVATE CHAT · 接続準備中</span></div>
         <article class="panel chat-panel">
-          <div class="chat-header"><div class="chat-avatar">C</div><div><b>Claire</b><small>しょうたクンのパーソナルアシスタント</small></div><span class="chat-status"><i></i> SETUP</span></div>
+          <div class="chat-header"><div class="chat-avatar">C</div><div class="chat-identity"><b>Claire</b><small>しょうたクンのパーソナルアシスタント</small></div><div class="chat-room-picker"><label for="chatRoomSelect">会話する部屋</label><select id="chatRoomSelect"><option value="">共通ルーム</option></select><small id="chatRoomCaption">共通の会話</small></div><span class="chat-status"><i></i> SETUP</span></div>
           <div class="chat-welcome"><p class="eyebrow">A SPACE FOR US</p><h3>ここから、会話を始めよう。</h3><p>予定の相談、タスクの整理、アイデアの壁打ち。ここをクレアとの会話のホームにしていくよ。</p></div>
           <div id="chatMessages" class="chat-messages" aria-live="polite"><div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。最初に設定で安全な接続先を登録すると、AIチャットが使えるようになるよ。</p></div></div>
           <div id="chatNotice" class="chat-notice" role="status">接続先を設定すると会話を始められます。</div>
           <form id="chatForm" class="chat-composer" aria-label="クレアへのメッセージ"><textarea id="chatInput" rows="1" maxlength="4000" placeholder="クレアに話しかける…" aria-label="メッセージ"></textarea><button id="chatSend" type="submit">送信</button></form>
-          <div class="chat-footer"><p class="chat-privacy">会話はこの端末内に保存されます。AIへ送るのは入力した会話のみ。タスク・メモ・予定は自動送信しません。</p><button id="clearChat" class="text-btn" type="button">会話履歴を削除</button></div>
+          <div class="chat-footer"><p class="chat-privacy">会話履歴は部屋ごとにこの端末内へ保存されます。選択中の部屋では、タスクの背景・専用メモリーと、共有設定がオンの場合の確認済みメモリーをAIへ送信します。</p><button id="clearChat" class="text-btn" type="button">会話履歴を削除</button></div>
         </article>
       </section>
       <section id="calendarView" class="view">
