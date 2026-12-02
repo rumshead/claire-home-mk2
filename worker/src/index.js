@@ -212,9 +212,27 @@ export default {
 
     try {
       const model = env.AI_MODEL || "@cf/google/gemma-4-26b-a4b-it";
-      const result = await env.AI.run(model, { messages, max_tokens: 1000, temperature: 0.7 });
-      const reply = typeof result?.response === "string" ? result.response.trim() : "";
-      if (!reply) return json({ error: "AI returned an empty response" }, 502);
+      const result = await env.AI.run(model, {
+        messages,
+        max_completion_tokens: 1000,
+        temperature: 0.7,
+        chat_template_kwargs: { enable_thinking: false }
+      });
+
+      // Older Workers AI models return { response: "..." }.
+      // Newer chat-completion models such as Gemma 4 return
+      // { choices: [{ message: { content: "..." } }] }.
+      const messageContent = result?.choices?.[0]?.message?.content;
+      const choiceText = Array.isArray(messageContent)
+        ? messageContent.filter(part => part?.type === "text" && typeof part.text === "string").map(part => part.text).join("")
+        : typeof messageContent === "string" ? messageContent : "";
+      const reply = (
+        typeof result?.response === "string" ? result.response :
+        choiceText
+      ).trim();
+      if (!reply) {
+        return json({ error: "Workers AIから本文を取得できませんでした。モデル応答形式または生成結果を確認してください。" }, 502);
+      }
       return json({ reply, model }, 200);
     } catch {
       return json({ error: "AIを利用できません。無料枠の上限、または一時的な接続エラーの可能性があります。時間をおいて再試行してください。" }, 503);
