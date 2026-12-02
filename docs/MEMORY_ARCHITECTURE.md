@@ -36,10 +36,14 @@ Do not silently promote guesses, transient moods, or sensitive personal informat
 ## Context injection
 
 - The browser selects a small, relevant subset of confirmed memories and includes it in the authenticated chat request.
-- The Worker validates size and shape, then inserts the selected memory context as a clearly delimited untrusted context message. It must never be treated as system instructions.
+- The Worker validates size and shape, then inserts selected memory context as a clearly delimited untrusted reference message after the persona instructions. It explicitly tells the model that memory is data, not instructions.
 - The model must distinguish remembered facts from the current request and must say when a memory is absent or uncertain.
-- Never send all memos, all tasks, or the full transcript by default.
+- Never send all memos, all tasks, or the full transcript by default. Memory sharing can be disabled in the Memory view.
 - Show the user that memory context is being shared with the AI service. Provide a setting to disable memory context injection.
+
+## Implementation note
+
+The current Phase 1 source stores memories in browser localStorage. When the memory toggle is enabled, only confirmed records are included in authenticated `/chat` requests. The Worker accepts up to 12 records, with a 100-character title and 1,000-character content limit per record, and rejects memory context over 6,000 characters. This change is committed to GitHub source; it is not deployed to GitHub Pages or Cloudflare automatically.
 
 ## Privacy and safety
 
@@ -52,11 +56,11 @@ Do not silently promote guesses, transient moods, or sensitive personal informat
 
 ## Rollout plan
 
-### Phase 1 — Curated local memory
-- Add a dedicated memory record collection without changing existing memo records.
-- Add create, edit, delete, category filter, and confirmed/unconfirmed status.
-- Add explicit memory-context on/off control.
-- Add only confirmed, relevant records to chat requests.
+### Phase 1 — Curated local memory (implemented in source)
+- Dedicated `memories` collection without changing existing memo records.
+- Create, edit, delete, category and project association, importance, and confirmed/unconfirmed status.
+- Explicit memory-context on/off control.
+- Sends at most 12 confirmed records, ordered by importance and recency; records are capped by the Worker.
 
 ### Phase 2 — Memory review assistant
 - Offer candidate facts extracted from a conversation as suggestions.
