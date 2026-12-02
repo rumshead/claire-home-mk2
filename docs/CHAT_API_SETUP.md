@@ -1,34 +1,42 @@
 # CLAIRE HOME — Free chat setup
 
-CLAIRE HOME chat uses Cloudflare Workers AI. It does not use the OpenAI API and requires no provider API key.
+CLAIRE HOME chat uses Cloudflare Workers AI. It does not use the OpenAI API and requires no paid provider API key.
 
 ## Free-only configuration
 
 1. Keep the Cloudflare account on the Workers Free plan.
-2. Workers AI currently includes 10,000 Neurons per day at no charge.
-3. Do not upgrade to Workers Paid or add prepaid AI Gateway credits.
-4. If the daily free allocation is exhausted, chat requests stop until the allocation resets. There is no paid fallback.
+2. Do not upgrade to Workers Paid, enable billing, or add prepaid AI Gateway credits.
+3. When a Free-plan quota is exhausted, requests stop until the limit resets. There is no paid fallback.
 
-## Deploy and protect the Worker
+## Worker authentication
 
-See `worker/README.md`. The easiest route is Cloudflare Workers Builds: connect the existing GitHub repository, set its root directory to `worker`, and deploy with `npx wrangler deploy`. The checked-in Wrangler configuration declares the Workers AI binding `AI`. Then **protect the Worker behind Cloudflare Access for All traffic** and create an Allow policy for only your own email address. Do not leave the Worker publicly accessible.
+Cloudflare Zero Trust / Access is not used. The Worker authenticates the owner with a private passphrase and issues a signed session token.
 
-A secret token embedded in a public GitHub Pages app can be extracted by visitors. CLAIRE HOME therefore no longer stores an app token. The Worker also checks Cloudflare's trusted `ctx.access` context, so a forged request header is not enough.
+In Cloudflare Dashboard, open **Workers & Pages → claire-home-mk2 → Settings → Variables and Secrets** and add these as **Secret** values:
 
-## Connect the PWA
+- `APP_PASSWORD`: a unique passphrase of at least 16 characters.
+- `SESSION_SIGNING_KEY`: at least 32 random characters; 64 hexadecimal characters are recommended.
+- `TODOIST_API_TOKEN`: the Todoist personal API token (needed only for task sync).
 
-1. Copy the deployed Worker URL.
-2. Open that Worker URL directly in Safari and complete the Cloudflare Access email login.
-3. Return to CLAIRE HOME > Settings.
+Never put secrets in the public GitHub repository, PWA settings, or chat. Do not send the passphrase or tokens to ChatGPT. You can also set secrets from the `worker` directory with `npx wrangler secret put SECRET_NAME`.
+
+## Deploy and connect
+
+1. Deploy the Worker code from the repository's `worker` directory. Keep the Workers Free plan; do not enable billing.
+2. Copy the deployed Worker URL.
+3. Open CLAIRE HOME → Settings.
 4. Enter the Worker URL and save it.
-5. Run the connection test, then send a short test message in the Chat tab.
+5. Enter your dedicated passphrase in the authentication section and log in.
+6. Run the connection test, then try a short message in the Chat tab.
+7. Use **Todoistと同期** to import tasks after login.
 
-The app sends credentialed requests using the Access session cookie. iOS/Safari privacy settings may block third-party cookies; if so, we should adjust the hosting/authentication architecture rather than add a shared secret to the public app.
+The PWA stores the signed 12-hour session token in this browser's localStorage. The Worker validates it on every private request. Logging out removes the local token; the passphrase and signing key remain server-side.
 
 ## Current scope
 
 - Text chat through Cloudflare Workers AI.
 - Claire persona instructions stored server-side.
-- Local conversation history, export/restore, loading/error states, connection test, and clear-history action.
-- Calendar, Todoist, and project tool calls are not connected yet.
+- Local conversation history, connection test, loading/error states, and clear-history action.
+- Todoist read-only snapshot sync; no write-back or deletion.
+- Google Calendar is not connected.
 - The app does not silently attach task, memo, or calendar data to prompts.
