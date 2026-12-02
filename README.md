@@ -3,7 +3,7 @@
 Personal command-center PWA prototype.
 
 ## Included
-- Responsive dark navy / champagne-gold dashboard with compact full-width mobile layout with vertical-only touch panning
+- Claire’s Topics secretary dashboard with daily/afternoon briefing, Google Calendar read-only schedule, To-Do priorities, and local health/commute snapshots
 - Task detail workspace: descriptions, due dates, priority, project assignment, next actions, notes, step checklists, and automatic progress percentages
 - Consistent completion state: finishing every step completes the task; reopening a task resets its unfinished steps
 - Task cards show project labels, importance, status, progress, and the next action at a glance
@@ -18,6 +18,8 @@ Personal command-center PWA prototype.
 - Universal settings center opened from the persistent top-right gear button
 - Password-authenticated, short-lived Worker sessions for PWA-to-Worker requests
 - Todoist read-only snapshot sync into the PWA without deleting local-only data
+- AM 07:00 and PM 15:00 first-open refresh checkpoints for daily briefing data
+- Apple Health shortcut JSON import for steps, walking/cycling distance, sleep, active energy, and commute summaries (local-only)
 - In-app manual update check and reload control
 - Network-first service worker updates with offline fallback
 - PWA manifest and app icon
@@ -34,7 +36,7 @@ Personal command-center PWA prototype.
 The app stores tasks, projects, memos, structured memories, and chat history in this browser's localStorage. Todoist snapshots are merged into this local data; local-only records are preserved. They are not uploaded to GitHub and are not automatically synchronized to another device. Confirmed structured memories are sent with chat requests only while the memory-context toggle is enabled; the Worker validates and limits this context. A separate, user-triggered memory-suggestion action sends only the most recent 12 chat messages to Workers AI to propose up to five candidates. Each candidate requires explicit approval before saving. This may use the included Workers AI Free allocation. Ordinary memos, tasks, and the full workspace are not automatically sent. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
 
 ## Not connected yet
-Google Calendar is not integrated yet. Todoist sync is read-only from Todoist into the PWA and requires the Worker secret `TODOIST_API_TOKEN`. Live AI chat requires deploying the optional Cloudflare Worker, configuring its Workers AI binding, and setting Worker Secrets for password authentication; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
+Google Calendar uses Google Identity Services and the read-only Calendar API; configure a Google OAuth Web Client ID and authorize the app. The client ID and cached event summaries are stored locally; access tokens remain in memory only, so a fresh app session may require re-authorization. Apple Health data is imported from a user-created iOS Shortcut JSON file and remains local to the device. It is never automatically sent to Workers AI. Todoist sync is read-only from Todoist into the PWA and requires the Worker secret `TODOIST_API_TOKEN`. Live AI chat requires deploying the optional Cloudflare Worker, configuring its Workers AI binding, and setting Worker Secrets for password authentication; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
 
 ## Development
 Static HTML/CSS/JavaScript. No build step required.
