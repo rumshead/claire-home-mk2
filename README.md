@@ -40,4 +40,4 @@ Google Calendar is not integrated yet. Todoist sync is read-only from Todoist in
 Static HTML/CSS/JavaScript. No build step required.
 
 - Task-specific Claire rooms: every task automatically receives a persistent color, separate chat history, and dedicated room memory; switching rooms restores the matching context.
-- Embedded task mini chat: chat directly inside a task detail view, sharing the same transcript as that task's full chat room.
+- Embedded task mini chat: chat directly below the task progress summary in a task detail view, sharing the same transcript as that task's full chat room; mobile input avoids iOS focus zoom.
