@@ -105,36 +105,76 @@
   function online(){const on=navigator.onLine;$("connection").innerHTML=on?"<i></i> ONLINE":"<i style='background:#d9b878'></i> OFFLINE";}
   window.addEventListener("online",online);window.addEventListener("offline",online);online();render();
 
-  // Claire chat: local history, explicit context, server-side provider credentials.
+  // Claire chat: local history and short-lived password-authenticated Worker sessions.
   const CHAT_CONFIG_KEY="claire-chat-config-v1";
+  const AUTH_SESSION_KEY="claire-auth-session-v1";
   let chatBusy=false;
-  function getChatConfig(){try{const saved=JSON.parse(localStorage.getItem(CHAT_CONFIG_KEY))||{};const clean={endpoint:saved.endpoint||""};if(saved.token)localStorage.setItem(CHAT_CONFIG_KEY,JSON.stringify(clean));return clean;}catch(e){return {endpoint:""};}}
+  function getChatConfig(){try{const saved=JSON.parse(localStorage.getItem(CHAT_CONFIG_KEY))||{};return {endpoint:saved.endpoint||""};}catch(e){return {endpoint:""};}}
   function saveChatConfig(config){localStorage.setItem(CHAT_CONFIG_KEY,JSON.stringify({endpoint:config.endpoint}));}
-  function chatReady(){return Boolean(getChatConfig().endpoint);}
+  function hasWorkerEndpoint(){return Boolean(getChatConfig().endpoint);}
+  function getAuthSession(){
+    try{
+      const session=JSON.parse(localStorage.getItem(AUTH_SESSION_KEY))||{};
+      if(!session.token||!session.expiresAt||Date.parse(session.expiresAt)<=Date.now()){localStorage.removeItem(AUTH_SESSION_KEY);return null;}
+      return session;
+    }catch(e){localStorage.removeItem(AUTH_SESSION_KEY);return null;}
+  }
+  function getAuthToken(){return getAuthSession()?.token||"";}
+  function setAuthSession(session){localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify(session));updateAuthUI();}
+  function clearAuthSession(){localStorage.removeItem(AUTH_SESSION_KEY);updateAuthUI();}
+  function authHeaders(headers={}){return {...headers,Authorization:"Bearer "+getAuthToken()};}
+  function updateAuthUI(message){
+    const session=getAuthSession(),badge=$("authStatus"),out=$("authMessage");
+    if(badge){badge.textContent=session?"ログイン済み":"未ログイン";badge.classList.toggle("pending",!session);}
+    if(out&&message)out.textContent=message;
+    else if(out)out.textContent=session?"ログイン中です。有効期限："+new Date(session.expiresAt).toLocaleString("ja-JP"):"専用パスフレーズでログインしてください。";
+  }
   function renderChat(){
     const root=$("chatMessages");if(!root)return;
-    if(!data.chatMessages.length){root.innerHTML='<div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。最初に設定で安全な接続先を登録すると、AIチャットが使えるようになるよ。</p></div>';return;}
+    if(!data.chatMessages.length){root.innerHTML='<div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。設定でWorkerのURLを登録し、専用パスフレーズでログインするとAIチャットが使えるよ。</p></div>';return;}
     root.innerHTML=data.chatMessages.map(m=>'<div class="chat-message '+(m.role==="user"?"user":"assistant")+'"><span class="chat-role">'+(m.role==="user"?"しょうたクン":"CLAIRE")+'</span><div class="chat-bubble">'+esc(m.content).replace(/\n/g,"<br>")+'</div><time>'+esc(new Date(m.createdAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))+'</time></div>').join("");
     root.scrollTop=root.scrollHeight;
   }
   function setChatNotice(message,error=false){const n=$("chatNotice");if(n){n.textContent=message;n.classList.toggle("error",error);}}
   function initChatSettings(){
     const c=getChatConfig();if($("chatEndpoint"))$("chatEndpoint").value=c.endpoint||"";
-    if($("chatConfigStatus"))$("chatConfigStatus").textContent=chatReady()?"接続先を保存済み。Cloudflare Accessでログイン後、接続テストを実行できます。":"未設定。WorkerのURLを登録してください。";
-    const badge=$("chatSettingsStatus");if(badge){badge.textContent=chatReady()?"接続先を登録済み":"未接続";badge.classList.toggle("pending",!chatReady());}
-    renderChat();
+    if($("chatConfigStatus"))$("chatConfigStatus").textContent=hasWorkerEndpoint()?"WorkerのURLを保存済みです。本人認証を行ってください。":"未設定。WorkerのURLを登録してください。";
+    const badge=$("chatSettingsStatus");if(badge){badge.textContent=hasWorkerEndpoint()?"接続先を登録済み":"未接続";badge.classList.toggle("pending",!hasWorkerEndpoint());}
+    updateAuthUI();renderChat();
   }
+  $("authForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const endpoint=getChatConfig().endpoint,password=$("authPassword").value;
+    if(!endpoint){updateAuthUI("先にWorkerのURLを保存してください。");return;}
+    if(password.length<16){updateAuthUI("専用パスフレーズは16文字以上にしてください。");return;}
+    const button=e.submitter||$("authForm").querySelector('button[type="submit"]');
+    if(button){button.disabled=true;button.textContent="認証中…";}
+    updateAuthUI("Workerで本人確認をしています…");
+    try{
+      const response=await fetch(endpoint+"/auth/login",{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.token)throw new Error(result.error||"HTTP "+response.status);
+      setAuthSession({token:result.token,expiresAt:result.expiresAt});
+      $("authPassword").value="";
+      updateAuthUI("ログインしました。有効期限："+new Date(result.expiresAt).toLocaleString("ja-JP"));
+      notify("クレアへのログインが完了したよ");
+    }catch(error){updateAuthUI("ログインできませんでした："+error.message);}
+    finally{if(button){button.disabled=false;button.textContent="ログイン";}}
+  });
+  $("logoutBtn").addEventListener("click",()=>{clearAuthSession();updateAuthUI("ログアウトしました。");notify("ログアウトしたよ");});
   $("chatForm").addEventListener("submit",async e=>{
     e.preventDefault();if(chatBusy)return;
     const text=$("chatInput").value.trim();if(!text)return;
-    if(!chatReady()){setChatNotice("先に「設定」からWorkerのURLを登録してね。",true);return;}
+    if(!hasWorkerEndpoint()){setChatNotice("先に「設定」からWorkerのURLを登録してね。",true);return;}
+    if(!getAuthToken()){setChatNotice("先に設定画面で専用パスフレーズを使ってログインしてね。",true);return;}
     const config=getChatConfig();
     data.chatMessages.push({role:"user",content:text,createdAt:new Date().toISOString()});$("chatInput").value="";save();renderChat();
     chatBusy=true;$("chatSend").disabled=true;$("chatSend").textContent="送信中…";setChatNotice("クレアが考えています…");
     try{
       const history=data.chatMessages.slice(-20).map(m=>({role:m.role,content:m.content}));
-      const response=await fetch(config.endpoint.replace(/\/$/,"")+"/chat",{method:"POST",credentials:"include",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({messages:history})});
+      const response=await fetch(config.endpoint+"/chat",{method:"POST",credentials:"omit",headers:authHeaders({"Content-Type":"text/plain;charset=UTF-8"}),body:JSON.stringify({messages:history})});
       const result=await response.json().catch(()=>({}));
+      if(response.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。もう一度ログインしてください。");}
       if(!response.ok)throw new Error(result.error||"サーバーからエラーが返されました ("+response.status+")");
       if(typeof result.reply!=="string"||!result.reply.trim())throw new Error("応答が空でした。もう一度試してね。");
       data.chatMessages.push({role:"assistant",content:result.reply,createdAt:new Date().toISOString()});save();renderChat();setChatNotice("クレアから返信が届きました。");
@@ -146,27 +186,39 @@
   $("chatConfigForm").addEventListener("submit",e=>{
     e.preventDefault();const endpoint=$("chatEndpoint").value.trim().replace(/\/$/,"");
     if(!/^https:\/\//.test(endpoint)){$("chatConfigStatus").textContent="HTTPSのWorker URLを入力してください。";return;}
-    saveChatConfig({endpoint});$("chatConfigStatus").textContent="接続先をこの端末に保存しました。初回はWorkerのURLを開いてCloudflare Accessにログインしてください。";setChatNotice("接続先を保存しました。");
+    saveChatConfig({endpoint});$("chatConfigStatus").textContent="接続先をこの端末に保存しました。次に専用パスフレーズでログインしてください。";setChatNotice("接続先を保存しました。");
+    const badge=$("chatSettingsStatus");if(badge){badge.textContent="接続先を登録済み";badge.classList.remove("pending");}
   });
   $("testChatConnection").addEventListener("click",async()=>{
     const c=getChatConfig();if(!c.endpoint){$("chatConfigStatus").textContent="先にWorkerのURLを保存してください。";return;}
-    $("chatConfigStatus").textContent="接続を確認しています…";
-    try{const r=await fetch(c.endpoint+"/health",{credentials:"include"});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"HTTP "+r.status);$("chatConfigStatus").textContent="接続成功。クレアのAPIは応答しています。";}catch(err){$("chatConfigStatus").textContent="接続できませんでした："+err.message;}
+    $("chatConfigStatus").textContent="Workerへの接続を確認しています…";
+    try{
+      const health=await fetch(c.endpoint+"/health",{credentials:"omit"});
+      const healthData=await health.json().catch(()=>({}));
+      if(!health.ok||!healthData.ok)throw new Error(healthData.error||"HTTP "+health.status);
+      if(!getAuthToken()){$("chatConfigStatus").textContent="Workerに接続できました。専用パスフレーズでログインしてください。";return;}
+      const verify=await fetch(c.endpoint+"/auth/verify",{headers:authHeaders(),credentials:"omit"});
+      const result=await verify.json().catch(()=>({}));
+      if(!verify.ok||!result.authenticated){clearAuthSession();throw new Error(result.error||"認証の有効期限が切れています。再ログインしてください。");}
+      $("chatConfigStatus").textContent="接続成功。Workerと本人認証の両方を確認しました。";
+    }catch(err){$("chatConfigStatus").textContent="接続できませんでした："+err.message;}
   });
   async function syncTodoist() {
-    const button=$("syncTodoistBtn"), message=$("todoistSyncMessage"), status=$("todoistStatus");
+    const button=$("syncTodoistBtn"),message=$("todoistSyncMessage"),status=$("todoistStatus");
     const endpoint=getChatConfig().endpoint;
-    if(!endpoint){message.textContent="先にWorkerのURLを設定し、Cloudflare Accessへログインしてください。";return;}
+    if(!endpoint){message.textContent="先にWorkerのURLを設定してください。";return;}
+    if(!getAuthToken()){message.textContent="先に設定画面で専用パスフレーズを使ってログインしてください。";return;}
     button.disabled=true;button.textContent="同期中…";message.textContent="Todoistからプロジェクトと未完了タスクを取得しています…";
-    try {
-      const response=await fetch(endpoint.replace(/\/$/,"")+"/todoist/snapshot",{credentials:"include"});
+    try{
+      const response=await fetch(endpoint+"/todoist/snapshot",{headers:authHeaders(),credentials:"omit"});
       const snapshot=await response.json().catch(()=>({}));
+      if(response.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。再ログインしてください。");}
       if(!response.ok||!snapshot.connected)throw new Error(snapshot.error||"HTTP "+response.status);
       const projectMap=new Map();
       for(const remote of snapshot.projects||[]){
         let local=data.projects.find(p=>p.externalId===remote.id)||data.projects.find(p=>p.name===remote.name);
         if(!local){local={id:"todoist-project-"+remote.id,name:remote.name,description:remote.description||"",externalId:remote.id,source:"todoist"};data.projects.push(local);}
-        else {local.externalId=remote.id;local.source=local.source||"todoist";if(!local.description&&remote.description)local.description=remote.description;}
+        else{local.externalId=remote.id;local.source=local.source||"todoist";if(!local.description&&remote.description)local.description=remote.description;}
         projectMap.set(remote.id,local.id);
       }
       let added=0,updated=0;
@@ -175,24 +227,16 @@
         let local=data.tasks.find(t=>t.externalId===remote.id);
         if(!local)local=data.tasks.find(t=>!t.externalId&&t.title===remote.content&&t.projectId===projectId);
         const priority=remote.priority>=3?1:remote.priority===2?2:3;
-        if(!local){
-          local={id:"todoist-task-"+remote.id,title:remote.content,priority,projectId,description:remote.description||"",notes:"",steps:[],progress:0,nextAction:"",done:false,createdAt:remote.updated_at||new Date().toISOString(),source:"todoist",externalId:remote.id};
-          data.tasks.push(local);added++;
-        } else {
-          Object.assign(local,{externalId:remote.id,source:"todoist",title:remote.content,priority,projectId,description:remote.description||local.description||"",dueDate:remote.due_date||local.dueDate||"",updatedAt:remote.updated_at||local.updatedAt});
-          updated++;
-        }
+        if(!local){local={id:"todoist-task-"+remote.id,title:remote.content,priority,projectId,description:remote.description||"",notes:"",steps:[],progress:0,nextAction:"",done:false,createdAt:remote.updated_at||new Date().toISOString(),source:"todoist",externalId:remote.id};data.tasks.push(local);added++;}
+        else{Object.assign(local,{externalId:remote.id,source:"todoist",title:remote.content,priority,projectId,description:remote.description||local.description||"",dueDate:remote.due_date||local.dueDate||"",updatedAt:remote.updated_at||local.updatedAt});updated++;}
       }
       data.todoistSync={fetchedAt:snapshot.fetchedAt||new Date().toISOString(),taskCount:(snapshot.tasks||[]).length,projectCount:(snapshot.projects||[]).length};
-      save();
-      status.textContent="接続済み";status.classList.remove("pending");
+      save();status.textContent="接続済み";status.classList.remove("pending");
       $("todoistSyncStatus").textContent="最終同期："+new Date(data.todoistSync.fetchedAt).toLocaleString("ja-JP");
       message.textContent="同期完了。新規 "+added+" 件・更新 "+updated+" 件。既存の端末内タスクは保持しています。";
       notify("Todoistの同期が完了したよ");
-    } catch(error) {
-      status.textContent="接続エラー";status.classList.add("pending");
-      message.textContent="同期できませんでした："+error.message;
-    } finally {button.disabled=false;button.textContent="Todoistと同期";}
+    }catch(error){status.textContent="接続エラー";status.classList.add("pending");message.textContent="同期できませんでした："+error.message;}
+    finally{button.disabled=false;button.textContent="Todoistと同期";}
   }
   $("syncTodoistBtn").addEventListener("click",syncTodoist);
   initChatSettings();
