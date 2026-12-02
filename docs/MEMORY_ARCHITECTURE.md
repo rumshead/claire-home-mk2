@@ -137,3 +137,6 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - Apple Health data is imported from a user-created iOS Shortcut JSON export. The PWA accepts date, steps, walking distance, cycling distance, sleep duration, active energy, and optional commute summaries. Up to 30 daily snapshots are retained locally.
 - Health and commute data are sensitive. They remain in local browser storage, are included only in a user-requested local backup, and are never sent to the Worker or AI chat by the briefing feature.
 - Briefing text is generated locally from available schedule and task summaries. It does not consume Workers AI allocation. Missing integrations are shown as unavailable rather than fabricated.
+
+
+- Health trend display shows the rolling seven-day averages for imported steps, sleep, and cycling distance when those samples are available. Optional commute entries may include origin, destination, distance, duration, and a short route description; this is a summary, not a GPS track.
