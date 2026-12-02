@@ -11,7 +11,8 @@ Personal command-center PWA prototype.
 - Local task management (add, complete, filter, delete)
 - Project list management
 - Personal memo storage and curated structured memory records
-- Confirmed memory context can be explicitly enabled or disabled for AI chat\n- User-triggered AI memory suggestions with per-item approval; nothing is saved automatically
+- Confirmed memory context can be explicitly enabled or disabled for AI chat
+- User-triggered AI memory suggestions with per-item approval; nothing is saved automatically
 - JSON backup and non-destructive merge import (existing tasks and memos are preserved)
 - Claire chat UI with local conversation history and a secure Cloudflare Workers AI adapter
 - Universal settings center opened from the persistent top-right gear button
@@ -39,3 +40,4 @@ Google Calendar is not integrated yet. Todoist sync is read-only from Todoist in
 Static HTML/CSS/JavaScript. No build step required.
 
 - Task-specific Claire rooms: every task automatically receives a persistent color, separate chat history, and dedicated room memory; switching rooms restores the matching context.
+- Embedded task mini chat: chat directly inside a task detail view, sharing the same transcript as that task's full chat room.
