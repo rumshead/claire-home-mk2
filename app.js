@@ -37,7 +37,6 @@
   function projectStats(p){const ts=data.tasks.filter(t=>t.projectId===p.id);return {total:ts.length,done:ts.filter(t=>t.done).length,percent:ts.length?Math.round(ts.reduce((sum,t)=>sum+taskProgress(t),0)/ts.length):0};}
   function projectMarkup(p){const s=projectStats(p);return `<div class="project-card"><button class="project-open" data-open-project="${p.id}"><b>${esc(p.name)}</b><small>${esc(p.description||"プロジェクト")}</small><span class="progress-track"><i style="width:${s.percent}%"></i></span><small>${s.done}/${s.total} タスク完了 · ${s.percent}%</small></button><button class="delete-btn" data-delete-project="${p.id}" aria-label="削除">×</button></div>`;}
   function render(){
-    const open=data.tasks.filter(t=>!t.done).length;$("openCount").textContent=open;$("projectCount").textContent=data.projects.length;$("memoCount").textContent=data.memos.length;
     const taskOrder=(x,y)=>(x.priority||2)-(y.priority||2)||(x.dueDate||"9999-12-31").localeCompare(y.dueDate||"9999-12-31")||String(y.updatedAt||y.createdAt||"").localeCompare(String(x.updatedAt||x.createdAt||""));
     $("taskList").innerHTML=data.tasks.filter(t=>filter==="all"||(filter==="open"?!t.done:t.done)).sort(taskOrder).map(taskMarkup).join("");$("taskEmpty").hidden=$("taskList").children.length>0;
     $("projectList").innerHTML=data.projects.map(projectMarkup).join("");$("projectEmpty").hidden=data.projects.length>0;
@@ -48,7 +47,6 @@
     document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));renderRoomSelector();renderTopics();renderCalendarEvents();
   }
   function addTask(value,priority=2,projectId=null){const title=value.trim();if(!title)return;const color=ROOM_PALETTE[Math.floor(Math.random()*ROOM_PALETTE.length)];const task={id:uid(),title,priority:Number(priority),projectId,description:"",notes:"",roomMemory:"",roomColor:color,chatMessages:[],steps:[],progress:0,nextAction:"",done:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};data.tasks.unshift(task);activeTaskId=task.id;data.activeTaskId=activeTaskId;save();notify("専用の部屋を作成したよ");}
-  $("todayLabel").textContent=dateLabel();
   $("quickTaskForm").addEventListener("submit",e=>{e.preventDefault();addTask($("quickTaskInput").value);$("quickTaskInput").value="";});
   $("taskForm").addEventListener("submit",e=>{e.preventDefault();addTask($("taskInput").value,$("taskPriority").value);$("taskInput").value="";});
   $("topicQuickTaskForm").addEventListener("submit",e=>{e.preventDefault();addTask($("topicQuickTaskInput").value);$("topicQuickTaskInput").value="";});
