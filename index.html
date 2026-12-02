@@ -16,7 +16,7 @@
       <a class="brand" href="#home" aria-label="CLAIRE HOME">
         <span class="brand-mark">C</span><span><b>CLAIRE</b><small>PERSONAL COMMAND CENTER</small></span>
       </a>
-      <div class="top-actions"><span id="connection" class="status"><i></i> ONLINE</span><button id="updateAppBtn" class="icon-btn" type="button" aria-label="アプリを更新" title="アプリを更新">↻</button><button id="exportBtn" class="icon-btn" aria-label="データを書き出す" title="データを書き出す">⇩</button></div>
+      <div class="top-actions"><span id="connection" class="status"><i></i> ONLINE</span><button id="settingsBtn" class="icon-btn settings-gear" type="button" aria-label="設定を開く" title="設定">⚙</button><button id="updateAppBtn" class="icon-btn" type="button" aria-label="アプリを更新" title="アプリを更新">↻</button><button id="exportBtn" class="icon-btn" aria-label="データを書き出す" title="データを書き出す">⇩</button></div>
     </header>
     <main>
       <section id="home" class="hero panel">
@@ -29,7 +29,7 @@
         <article class="stat panel"><span>MEMOS</span><strong id="memoCount">0</strong><small>保存したメモ</small></article>
       </section>
       <nav class="tabs" aria-label="メインメニュー">
-        <button class="tab active" data-view="homeView">OVERVIEW</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="chatView">CHAT</button><button class="tab" data-view="calendarView">CALENDAR</button><button class="tab" data-view="memoryView">MEMORY</button><button class="tab" data-view="settingsView">SETTINGS</button>
+        <button class="tab active" data-view="homeView">OVERVIEW</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="chatView">CHAT</button><button class="tab" data-view="calendarView">CALENDAR</button><button class="tab" data-view="memoryView">MEMORY</button>
       </nav>
       <section id="homeView" class="view active">
         <div class="section-heading"><div><p class="eyebrow">FOCUS</p><h2>今日のコマンドセンター</h2></div><span class="subtle">LOCAL WORKSPACE</span></div>
@@ -71,10 +71,41 @@
         <article class="panel content-panel"><form id="memoForm" class="stack-form"><input id="memoTitle" maxlength="80" placeholder="タイトル" required><textarea id="memoBody" rows="4" maxlength="3000" placeholder="残しておきたい情報やアイデア…" required></textarea><button class="primary-btn">メモを保存</button></form><div id="memoList" class="memo-list"></div><p id="memoEmpty" class="empty">保存したメモはありません。</p></article>
       </section>
       <section id="settingsView" class="view">
-        <div class="section-heading"><div><p class="eyebrow">PREFERENCES & DATA</p><h2>設定</h2></div></div>
-        <article class="panel content-panel settings-list"><div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div><div><div><b>バックアップの復元</b><p>JSONデータを既存のタスク・メモを残したまま統合します。</p></div><label class="secondary-btn file-label">統合する<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><div><div><b>この端末のデータ</b><p>ブラウザのローカルストレージに保存されます。別端末とは自動同期されません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div><div class="version-row"><span>CLAIRE HOME MK2</span><span>VERSION 0.7.0</span></div></article>
-        <article class="panel content-panel"><h3>クレア AI チャット接続</h3><p class="muted">Cloudflare WorkerのURLを登録します。ログインはCloudflare Accessで行い、このアプリにパスワードや秘密のトークンを保存しません。</p><form id="chatConfigForm" class="stack-form chat-config"><label>APIエンドポイント<input id="chatEndpoint" type="url" placeholder="https://claire-home-chat.your-subdomain.workers.dev" autocomplete="url"></label><div class="chat-config-actions"><button class="primary-btn" type="submit">接続先を保存</button><button id="testChatConnection" class="secondary-btn" type="button">接続テスト</button></div><p id="chatConfigStatus" class="muted" role="status">WorkerのURLを登録してください。初回はWorkerのURLを開いてCloudflare Accessにログインします。</p></form></article>
-        <article class="panel content-panel"><h3>現在の接続について</h3><p class="muted">会話履歴はこの端末のブラウザ内に保存されます。AIへ送信した会話はAI提供元のAPI処理を通ります。タスク・メモ・カレンダー情報は、許可なく会話に含めません。Google Calendar・Todoist連携は別工程です。</p></article>
+        <div class="section-heading"><div><p class="eyebrow">CONTROL CENTER</p><h2>設定</h2></div><span class="subtle">CLAIRE HOME 全体の管理</span></div>
+        <div class="settings-intro panel"><span class="settings-intro-icon">⚙</span><div><b>ここから、すべてを整える。</b><p>アプリの基本設定、外部サービスとの連携、データとプライバシーをまとめて管理します。</p></div></div>
+        <div class="settings-section-title"><span>01</span><div><b>連携と接続</b><small>外部サービス・クレアとの接続</small></div></div>
+        <article class="panel content-panel settings-card">
+          <div class="settings-card-heading"><div><b>統合キー</b><p>CLAIRE HOMEとクレアの専用バックエンドを安全に結びつけるためのキーです。</p></div><span class="settings-status pending">未発行</span></div>
+          <div class="integration-key-row"><label for="integrationKey">統合キー</label><input id="integrationKey" type="password" value="" placeholder="バックエンド接続後に発行・登録" disabled autocomplete="off"><button class="secondary-btn" type="button" disabled>登録</button></div>
+          <p class="settings-help">現在は発行サーバーが未接続のため準備中です。キーは公開リポジトリやブラウザへ固定保存せず、専用バックエンド側で発行・検証する設計にします。</p>
+        </article>
+        <article class="panel content-panel settings-card">
+          <div class="settings-card-heading"><div><b>クレア AI チャット</b><p>Cloudflare Workerの接続先を設定します。認証情報はWorker側で管理します。</p></div><span class="settings-status" id="chatSettingsStatus">接続状態を確認中</span></div>
+          <form id="chatConfigForm" class="stack-form chat-config">
+            <label>APIエンドポイント<input id="chatEndpoint" type="url" placeholder="https://claire-home-chat.your-subdomain.workers.dev" autocomplete="url"></label>
+            <div class="chat-config-actions"><button class="primary-btn" type="submit">接続先を保存</button><button id="testChatConnection" class="secondary-btn" type="button">接続テスト</button></div>
+            <p id="chatConfigStatus" class="muted" role="status">WorkerのURLを登録してください。</p>
+          </form>
+        </article>
+        <article class="panel content-panel settings-card">
+          <div class="settings-card-heading"><div><b>外部サービス</b><p>Todoist・Googleカレンダーなどの接続状況。</p></div><span class="settings-status pending">順次対応</span></div>
+          <div class="integration-list"><div><span>Todoist</span><small>タスク同期：未接続</small></div><div><span>Google Calendar</span><small>予定の読み取り：未接続</small></div></div>
+        </article>
+        <div class="settings-section-title"><span>02</span><div><b>データ管理</b><small>バックアップ・復元・端末内データ</small></div></div>
+        <article class="panel content-panel settings-card settings-list">
+          <div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div>
+          <div><div><b>バックアップの統合</b><p>既存データを残したまま、新しいタスク・プロジェクト・メモを追加します。</p></div><label class="secondary-btn file-label">ファイルを選択<input id="importFile" type="file" accept="application/json,.json" hidden></label></div>
+          <div><div><b>この端末のデータ</b><p>ブラウザ内に保存されます。別端末との自動同期はまだありません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div>
+        </article>
+        <div class="settings-section-title"><span>03</span><div><b>プライバシーと安全</b><small>データの扱い・権限</small></div></div>
+        <article class="panel content-panel settings-card">
+          <ul class="settings-bullets"><li>タスク・プロジェクト・メモは現在この端末のブラウザ内に保存されます。</li><li>AIへ送信するのはチャット欄に入力した会話のみです。タスクやメモは自動送信しません。</li><li>認証情報・秘密鍵をGitHubの公開リポジトリへ保存しません。</li><li>外部への送信・予定変更・データ削除など、重要な操作は確認を前提に設計します。</li></ul>
+        </article>
+        <div class="settings-section-title"><span>04</span><div><b>アプリ情報</b><small>バージョン・更新</small></div></div>
+        <article class="panel content-panel settings-card app-info-card">
+          <div><span>アプリ</span><b>CLAIRE HOME MK2</b></div><div><span>バージョン</span><b>0.8.0</b></div><div><span>運用方針</span><b>Freeプランのみ</b></div>
+          <button id="settingsUpdateBtn" class="secondary-btn" type="button">最新版を確認</button>
+        </article>
       </section>
     </main>
     <footer>CLAIRE HOME MK2 <span>BUILT FOR YOUR NEXT STEP</span></footer>
