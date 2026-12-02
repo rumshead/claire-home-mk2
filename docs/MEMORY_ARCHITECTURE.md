@@ -97,7 +97,7 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 
 
 ## Phase 5 — Embedded task mini chat (implemented in source)
-- Each task detail view embeds a compact chat composer and the latest six messages from that task's room.
+- Each task detail view places a compact chat composer and the latest six messages immediately below the progress summary; its input uses a 16px font to prevent iOS Safari's automatic focus zoom.
 - Mini chat and the full chat view use the exact same `task.chatMessages` transcript; there is no second transcript or synchronization job.
 - Sending from a task detail view uses the existing authenticated `/chat` Worker endpoint and sends the same bounded task/project context and eligible confirmed memories as the full chat view.
 - The full-chat shortcut selects that task's room before opening the chat view, so the conversation continues in place.
