@@ -1,19 +1,32 @@
-# CLAIRE HOME — Chat API setup
+# CLAIRE HOME — Free chat setup
 
-The PWA chat client and a server-side API adapter are now included. The live connection is not enabled until the Worker is deployed and its secrets are configured.
+CLAIRE HOME chat uses Cloudflare Workers AI. It does not use the OpenAI API and requires no OpenAI API key.
 
-## One-time setup still required
-1. Create/select a Cloudflare account and enable Workers.
-2. Create an OpenAI API project/key and configure a small usage budget/alert.
-3. From `worker/`, deploy the Worker using the steps in `worker/README.md`.
-4. Enter the Worker URL and the private app token in CLAIRE HOME > Settings.
-5. Run the connection test, then send a short test message.
+## Free-only configuration
 
-No OpenAI API key or private token belongs in this repository. The browser stores only the app bearer token locally on the user's device. Conversation history remains in localStorage and can be deleted from the Chat tab.
+1. Keep the Cloudflare account on the Workers Free plan.
+2. Use the Workers AI daily free allocation (currently 10,000 Neurons/day).
+3. Do not upgrade to Workers Paid or add prepaid AI Gateway credits.
+4. If the daily free allocation is exhausted, chat requests stop until the allocation resets. There is no paid fallback.
+
+## Deploy the Worker
+
+See `worker/README.md`. The Worker needs a Workers AI binding named `AI`, the `CLAIRE_APP_TOKEN` secret, and the `ALLOWED_ORIGIN` / `AI_MODEL` variables.
+
+## Connect the PWA
+
+1. Copy the deployed Worker URL.
+2. Open CLAIRE HOME > Settings.
+3. Enter the Worker URL and the same private app token.
+4. Save settings and run the connection test.
+5. Send a short test message in the Chat tab.
+
+Never put the app token in GitHub or send it in chat. The OpenAI API is not used.
 
 ## Current scope
-- Real text chat through the OpenAI Responses API.
-- Claire persona prompt held server-side.
-- Local conversation history, export/restore, loading/error states, connection test, clear-history action.
-- No calendar/Todoist/project tool calls yet; no app data is silently added to prompts.
-- Voice, server-side identity, robust rate limiting, cloud sync, and external action confirmations are later phases.
+
+- Text chat through Cloudflare Workers AI.
+- Claire persona instructions stored server-side.
+- Local conversation history, export/restore, loading/error states, connection test, and clear-history action.
+- Calendar, Todoist, and project tool calls are not connected yet.
+- The app does not silently attach task, memo, or calendar data to prompts.
