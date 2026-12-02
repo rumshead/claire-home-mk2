@@ -163,3 +163,21 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
   .stat{padding:9px 6px}
   .detail-dialog{width:calc(100vw - 6px)}
 }
+
+/* Hard-stop horizontal page panning on touch devices. */
+@media(max-width:700px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none!important;touch-action:pan-y}
+  body{position:relative;left:0;right:0}
+  .app-shell,main,.view,.panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .tabs{display:flex;flex-wrap:wrap;overflow-x:visible;max-width:100%;touch-action:pan-y}
+  .tab{flex:0 0 auto;max-width:100%}
+  #detailDialog.detail-dialog[open]{
+    position:fixed!important;left:4px!important;right:4px!important;
+    top:max(4px,env(safe-area-inset-top))!important;
+    bottom:max(4px,env(safe-area-inset-bottom))!important;
+    width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;
+    margin:0!important;transform:none!important;overflow-x:hidden!important;
+    overscroll-behavior-x:none!important
+  }
+  #detailContent{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
