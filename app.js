@@ -98,7 +98,7 @@
     const go=e.target.closest("[data-goto]");if(go)showView(go.dataset.goto);
     const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;render();}
   });
-  function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"});}
+  function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));if(id==="chatView")renderChat();window.scrollTo({top:0,behavior:"smooth"});}
   let updateReloadRequested = false;
   async function checkForAppUpdate(){
     const button=$("updateAppBtn");
@@ -177,7 +177,7 @@
     if(out&&message)out.textContent=message;
     else if(out)out.textContent=session?"ログイン中です。有効期限："+new Date(session.expiresAt).toLocaleString("ja-JP"):"専用パスフレーズでログインしてください。";
   }
-  function renderRoomSelector(){const select=$("chatRoomSelect");if(!select)return;const current=activeTaskId||"";select.innerHTML='<option value="">共通ルーム</option>'+data.tasks.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");select.value=current;const task=activeRoomTask();const chat=$("chatView");if(chat){const color=task?.roomColor||"#b9965b";chat.style.setProperty("--room-accent",color);chat.style.setProperty("--room-glow",color+"33");chat.style.setProperty("--room-wash",color+"18");}const caption=$("chatRoomCaption");if(caption)caption.textContent=task?(data.projects.find(p=>p.id===task.projectId)?.name||"タスク専用ルーム")+" · 専用の会話と記憶":"共通の会話 · タスクを選ぶと専用ルームに切り替わります";}
+  function renderRoomSelector(){assignRoomDefaults();const select=$("chatRoomSelect");if(!select)return;const current=activeTaskId||"";select.innerHTML='<option value="">共通ルーム</option>'+data.tasks.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");select.value=current;const task=activeRoomTask();const chat=$("chatView");if(chat){const color=task?.roomColor||"#b9965b";chat.style.setProperty("--room-accent",color);chat.style.setProperty("--room-glow",color+"33");chat.style.setProperty("--room-wash",color+"18");}const caption=$("chatRoomCaption");if(caption)caption.textContent=task?(data.projects.find(p=>p.id===task.projectId)?.name||"タスク専用ルーム")+" · 専用の会話と記憶":"共通の会話 · タスクを選ぶと専用ルームに切り替わります";}
   $("chatRoomSelect").addEventListener("change",e=>selectRoom(e.target.value));
   function renderChat(){
     renderRoomSelector();
