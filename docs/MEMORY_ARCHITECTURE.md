@@ -106,7 +106,8 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 
 ## Mobile viewport behavior
 - The document viewport is constrained to the device width; horizontal page overflow and horizontal overscroll are disabled while vertical scrolling remains available.
-- The navigation tab strip retains its own horizontal scrolling when its labels do not fit, without moving the page itself.
+- On narrow screens, navigation tabs wrap onto additional rows instead of requiring horizontal swipes; touch interaction on the page is constrained to vertical panning.
+- The task detail dialog is anchored within the mobile safe area rather than horizontally centered with a transform, preventing dialog bounds from extending beyond the viewport.
 
 ## Compact mobile layout
 - On narrow screens, the app shell uses nearly the full device width with minimal outer gutters.
