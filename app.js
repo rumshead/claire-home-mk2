@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
   const initial = {tasks:[],projects:[{id:"himawari",name:"HIMAWARI",description:"店舗運営・情報整理"},{id:"crea",name:"PROJECT CREA",description:"TF-100 / ルアー開発"},{id:"study",name:"STUDY",description:"わな猟免許の学習"},{id:"claire",name:"PROJECT CLAIRE",description:"AI秘書の構築"}],memos:[],memories:[]};
-  let data = load(); let filter = "all"; let toastTimer;
+  let data = load(); let filter = "all"; let toastTimer; let memorySuggestions = [];
   function load(){try{const v=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(LEGACY_KEY));if(v&&Array.isArray(v.tasks)&&Array.isArray(v.projects)&&Array.isArray(v.memos)){return {...v,memories:Array.isArray(v.memories)?v.memories:[],memoryContextEnabled:v.memoryContextEnabled===true,chatMessages:Array.isArray(v.chatMessages)?v.chatMessages:[]};}}catch(e){}return {...structuredClone(initial),memoryContextEnabled:false,chatMessages:[]};}
   function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -35,6 +35,41 @@
   $("memoForm").addEventListener("submit",e=>{e.preventDefault();const title=$("memoTitle").value.trim(),body=$("memoBody").value.trim();if(!title||!body)return;data.memos.push({id:uid(),title,body,date:dateLabel()});$("memoTitle").value="";$("memoBody").value="";save();notify("メモを保存したよ");});
   $("memoryForm").addEventListener("submit",e=>{e.preventDefault();const title=$("memoryTitle").value.trim(),content=$("memoryContent").value.trim();if(!title||!content)return;data.memories=data.memories||[];data.memories.unshift({id:uid(),category:$("memoryCategory").value,title,content,projectId:$("memoryProject").value||null,importance:Number($("memoryImportance").value)||3,updatedAt:new Date().toISOString(),source:"user",confirmed:$("memoryConfirmed").checked});$("memoryTitle").value="";$("memoryContent").value="";$("memoryConfirmed").checked=true;save();notify("メモリーを保存したよ");});
   $("memoryContextEnabled").addEventListener("change",e=>{data.memoryContextEnabled=e.target.checked;save();notify(e.target.checked?"確認済みメモリーをチャットで使用します":"メモリーのチャット共有を停止しました");});
+  function renderMemorySuggestions(){
+    const root=$("memorySuggestionList");if(!root)return;
+    root.innerHTML=memorySuggestions.map((m,i)=>`<article class="memo-card memory-suggestion"><div class="memory-card-actions"><span class="memory-tag">保存候補</span><span class="memory-tag">${esc(({profile:"プロフィール",project:"プロジェクト",preference:"好み・方針",workflow:"作業手順"})[m.category]||"その他")}</span></div><h4>${esc(m.title)}</h4><p>${esc(m.content)}</p><small>提案理由：${esc(m.reason||"会話で明確に共有された継続情報")}</small><div class="memory-suggestion-actions"><button class="primary-btn" type="button" data-suggestion-save="${i}">この内容を記憶する</button><button class="secondary-btn" type="button" data-suggestion-dismiss="${i}">今回は保存しない</button></div></article>`).join("");
+    $("memorySuggestionEmpty").hidden=memorySuggestions.length>0;
+  }
+  $("suggestMemoriesBtn").addEventListener("click",async()=>{
+    const button=$("suggestMemoriesBtn"),endpoint=getChatConfig().endpoint;
+    if(!data.chatMessages.some(m=>m.role==="user")){notify("会話がたまってから候補を作ろう");return;}
+    if(!endpoint){notify("先に設定でWorkerのURLを登録してね");return;}
+    if(!getAuthToken()){notify("先に設定画面でログインしてね");return;}
+    button.disabled=true;button.textContent="会話を確認中…";
+    $("memorySuggestionStatus").textContent="直近の会話から、長く役立つ情報だけを探しています。";
+    try{
+      const messages=data.chatMessages.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,2000)}));
+      const response=await fetch(endpoint+"/memory/suggest",{method:"POST",credentials:"omit",headers:authHeaders({"Content-Type":"text/plain;charset=UTF-8"}),body:JSON.stringify({messages})});
+      const result=await response.json().catch(()=>({}));
+      if(response.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。再ログインしてください。");}
+      if(!response.ok)throw new Error(result.error||"HTTP "+response.status);
+      memorySuggestions=Array.isArray(result.suggestions)?result.suggestions:[];
+      renderMemorySuggestions();
+      $("memorySuggestionStatus").textContent=memorySuggestions.length?"候補を確認して、残したいものだけ保存してね。":"今回の会話には、長期保存に向く明確な情報は見つかりませんでした。";
+    }catch(err){$("memorySuggestionStatus").textContent="候補を作れませんでした："+err.message;}
+    finally{button.disabled=false;button.textContent="最近の会話から記憶候補を探す";}
+  });
+  $("memorySuggestionList").addEventListener("click",e=>{
+    const saveIndex=e.target.closest("[data-suggestion-save]")?.dataset.suggestionSave;
+    const dismissIndex=e.target.closest("[data-suggestion-dismiss]")?.dataset.suggestionDismiss;
+    if(saveIndex!==undefined){const m=memorySuggestions[Number(saveIndex)];if(!m)return;
+      data.memories=data.memories||[];
+      const duplicate=data.memories.some(x=>String(x.title).trim().toLowerCase()===m.title.trim().toLowerCase()&&String(x.content).trim().toLowerCase()===m.content.trim().toLowerCase());
+      if(duplicate){notify("同じ内容のメモリーがすでにあるよ");memorySuggestions.splice(Number(saveIndex),1);}
+      else{data.memories.unshift({id:uid(),category:m.category,title:m.title.slice(0,100),content:m.content.slice(0,1000),projectId:null,importance:Math.max(1,Math.min(5,Number(m.importance)||3)),updatedAt:new Date().toISOString(),source:"assistant_suggestion",confirmed:true});memorySuggestions.splice(Number(saveIndex),1);notify("確認した内容をメモリーに保存したよ");}
+      save();renderMemorySuggestions();
+    }else if(dismissIndex!==undefined){memorySuggestions.splice(Number(dismissIndex),1);renderMemorySuggestions();}
+  });
   $("memoryList").addEventListener("click",e=>{const confirmId=e.target.closest("[data-memory-confirm]")?.dataset.memoryConfirm;const editId=e.target.closest("[data-memory-edit]")?.dataset.memoryEdit;const deleteId=e.target.closest("[data-memory-delete]")?.dataset.memoryDelete;const list=data.memories||[];if(confirmId){const m=list.find(x=>x.id===confirmId);if(m){m.confirmed=!m.confirmed;m.updatedAt=new Date().toISOString();save();notify(m.confirmed?"AI共有を許可したよ":"AI共有を停止したよ");}}else if(editId){const m=list.find(x=>x.id===editId);if(m){const title=prompt("メモリーのタイトル",m.title);if(title===null)return;const content=prompt("記憶する内容",m.content);if(content===null)return;if(!title.trim()||!content.trim()){notify("タイトルと内容を入力してね");return;}m.title=title.trim().slice(0,100);m.content=content.trim().slice(0,1000);m.updatedAt=new Date().toISOString();save();notify("メモリーを更新したよ");}}else if(deleteId){if(confirm("このメモリーを削除しますか？")){data.memories=list.filter(x=>x.id!==deleteId);save();notify("メモリーを削除したよ");}}});
   const detailDialog=$("detailDialog");
   function showDetail(){if(!detailDialog)return;try{if(typeof detailDialog.showModal==="function"&&!detailDialog.open){detailDialog.showModal();}else{detailDialog.setAttribute("open","");}}catch(err){detailDialog.setAttribute("open","");}}
