@@ -147,7 +147,7 @@ export default {
       }
     }
 
-    if (url.pathname !== "/auth/verify" && !(await verifySession(request, env))) {
+    if (!(await verifySession(request, env))) {
       return json({ error: "認証が必要です。CLAIRE HOMEからログインしてください。" }, 401);
     }
 
