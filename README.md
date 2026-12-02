@@ -13,7 +13,8 @@ Personal command-center PWA prototype.
 - Personal memo storage
 - JSON backup and non-destructive merge import (existing tasks and memos are preserved)
 - Claire chat UI with local conversation history and a secure Cloudflare Workers AI adapter
-- Universal settings center opened from the persistent top-right gear button\n- Integration-key status area reserved for secure backend-issued pairing\n- In-app manual update check and reload control
+- Universal settings center opened from the persistent top-right gear button\n- Secure Cloudflare Access session for PWA-to-Worker requests
+- Todoist read-only snapshot sync into the PWA without deleting local-only data\n- In-app manual update check and reload control
 - Network-first service worker updates with offline fallback
 - PWA manifest and app icon
 
@@ -26,10 +27,10 @@ Personal command-center PWA prototype.
 6. Open that URL in Safari on iPhone, tap Share, then **Add to Home Screen**.
 
 ## Data and privacy
-The app stores tasks, projects, memos, and chat history in this browser's localStorage. They are not uploaded to GitHub and are not automatically synchronized to another device. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
+The app stores tasks, projects, memos, and chat history in this browser's localStorage. Todoist snapshots are merged into this local data; local-only records are preserved. They are not uploaded to GitHub and are not automatically synchronized to another device. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
 
 ## Not connected yet
-Google Calendar and Todoist are not integrated yet. Live AI chat requires deploying the optional Cloudflare Worker, configuring its Workers AI binding, and protecting it with Cloudflare Access; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
+Google Calendar is not integrated yet. Todoist sync is read-only from Todoist into the PWA and requires the Worker secret `TODOIST_API_TOKEN`. Live AI chat requires deploying the optional Cloudflare Worker, configuring its Workers AI binding, and protecting it with Cloudflare Access; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
 
 ## Development
 Static HTML/CSS/JavaScript. No build step required.
