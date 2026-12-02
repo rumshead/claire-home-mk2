@@ -97,6 +97,8 @@
   }
   function exportData(){const backup={...data};delete backup.chatConfig;const blob=new Blob([JSON.stringify({schema:"claire-home-mk2",version:3,exportedAt:new Date().toISOString(),data:backup},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="claire-home-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);notify("バックアップを書き出したよ");}
   $("updateAppBtn").addEventListener("click",checkForAppUpdate);
+  $("settingsBtn").addEventListener("click",()=>showView("settingsView"));
+  $("settingsUpdateBtn").addEventListener("click",checkForAppUpdate);
   $("exportBtn").addEventListener("click",exportData);$("settingsExport").addEventListener("click",exportData);
   $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const d=parsed.data||parsed;if(!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.memos))throw new Error("invalid");if(!confirm("読み込んだデータを現在のデータに追加・統合します。既存のタスクやメモは削除されません。続けますか？"))return;let addedProjects=0,addedTasks=0,addedMemos=0;for(const p of d.projects){const existing=data.projects.find(x=>x.id===p.id||x.name===p.name);if(!existing){data.projects.push(p);addedProjects++;}else if(p.description&&(!existing.description||["店舗運営・情報整理","TF-100 / CREA の設計・試作・検証記録","わな猟免許の学習・試験情報・準備","AI秘書の構築"].includes(existing.description))){existing.description=p.description;}}const taskKeys=new Set(data.tasks.map(t=>(t.projectId||"")+"|"+String(t.title||"").trim().toLowerCase()));const taskIds=new Set(data.tasks.map(t=>t.id));for(const t of d.tasks){const key=(t.projectId||"")+"|"+String(t.title||"").trim().toLowerCase();if(!taskIds.has(t.id)&&!taskKeys.has(key)){data.tasks.push(t);taskIds.add(t.id);taskKeys.add(key);addedTasks++;}}const memoKeys=new Set(data.memos.map(m=>String(m.title||"")+"|"+String(m.body||"")));const memoIds=new Set(data.memos.map(m=>m.id));for(const m of d.memos){const key=String(m.title||"")+"|"+String(m.body||"");if(!memoIds.has(m.id)&&!memoKeys.has(key)){data.memos.push(m);memoIds.add(m.id);memoKeys.add(key);addedMemos++;}}save();notify("統合完了：タスク"+addedTasks+"件・メモ"+addedMemos+"件を追加");}catch(err){alert("読み込めないファイルです。CLAIRE HOMEのJSONデータを選んでね。");}finally{e.target.value="";}});
   $("resetBtn").addEventListener("click",()=>{if(confirm("すべてのタスク・プロジェクト・メモを削除します。続けますか？")&&confirm("この操作は取り消せません。本当に消去しますか？")){data={...structuredClone(initial),chatMessages:[]};save();renderChat();notify("初期状態に戻したよ");}});
@@ -119,6 +121,7 @@
   function initChatSettings(){
     const c=getChatConfig();if($("chatEndpoint"))$("chatEndpoint").value=c.endpoint||"";
     if($("chatConfigStatus"))$("chatConfigStatus").textContent=chatReady()?"接続先を保存済み。Cloudflare Accessでログイン後、接続テストを実行できます。":"未設定。WorkerのURLを登録してください。";
+    const badge=$("chatSettingsStatus");if(badge){badge.textContent=chatReady()?"接続先を登録済み":"未接続";badge.classList.toggle("pending",!chatReady());}
     renderChat();
   }
   $("chatForm").addEventListener("submit",async e=>{
