@@ -42,4 +42,4 @@ Static HTML/CSS/JavaScript. No build step required.
 - Task-specific Claire rooms: every task automatically receives a persistent color, separate chat history, and dedicated room memory; switching rooms restores the matching context.
 - Embedded task mini chat: chat directly below the task progress summary in a task detail view, sharing the same transcript as that task's full chat room; mobile input avoids iOS focus zoom.
 - Task detail on touch devices supports a rightward swipe from the left screen edge to close.
-- On touch devices, swipe left on Overview to open Memory and swipe right on Memory to return to Overview; vertical scrolling and interactive controls are left alone.
+- On touch devices, horizontal swipes navigate the main tabs in order (Overview, Tasks, Projects, Chat, Calendar, Memory); vertical scrolling and interactive controls are left alone.
