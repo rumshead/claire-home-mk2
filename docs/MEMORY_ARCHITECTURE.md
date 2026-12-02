@@ -116,3 +116,5 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - Desktop spacing and layout remain unchanged.
 
 - On mobile, the task detail dialog itself is fixed to the safe-area viewport with a strict inline width; only vertical scrolling is allowed inside it. Its header, mini-chat header, and form controls are constrained to the dialog's content width.
+
+- On touch devices, the task detail can be dismissed with a rightward swipe that begins within the leftmost 28 CSS pixels; a minimum 88-pixel horizontal movement and horizontal-dominance check prevent accidental closes while scrolling vertically.
