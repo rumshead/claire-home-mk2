@@ -75,9 +75,8 @@
         <div class="settings-intro panel"><span class="settings-intro-icon">⚙</span><div><b>ここから、すべてを整える。</b><p>アプリの基本設定、外部サービスとの連携、データとプライバシーをまとめて管理します。</p></div></div>
         <div class="settings-section-title"><span>01</span><div><b>連携と接続</b><small>外部サービス・クレアとの接続</small></div></div>
         <article class="panel content-panel settings-card">
-          <div class="settings-card-heading"><div><b>統合キー</b><p>CLAIRE HOMEとクレアの専用バックエンドを安全に結びつけるためのキーです。</p></div><span class="settings-status pending">未発行</span></div>
-          <div class="integration-key-row"><label for="integrationKey">統合キー</label><input id="integrationKey" type="password" value="" placeholder="バックエンド接続後に発行・登録" disabled autocomplete="off"><button class="secondary-btn" type="button" disabled>登録</button></div>
-          <p class="settings-help">現在は発行サーバーが未接続のため準備中です。キーは公開リポジトリやブラウザへ固定保存せず、専用バックエンド側で発行・検証する設計にします。</p>
+          <div class="settings-card-heading"><div><b>安全な認証</b><p>CLAIRE HOMEはCloudflare Accessで本人確認し、Todoistの認証情報はWorker側だけに保存します。</p></div><span class="settings-status pending">Access認証</span></div>
+          <p class="settings-help">共有の統合キーを公開アプリへ入力する方式は採用しません。iPhoneはCloudflare Accessのログインセッションを使い、ChatGPT側はTodoist連携を使います。</p>
         </article>
         <article class="panel content-panel settings-card">
           <div class="settings-card-heading"><div><b>クレア AI チャット</b><p>Cloudflare Workerの接続先を設定します。認証情報はWorker側で管理します。</p></div><span class="settings-status" id="chatSettingsStatus">接続状態を確認中</span></div>
@@ -88,14 +87,16 @@
           </form>
         </article>
         <article class="panel content-panel settings-card">
-          <div class="settings-card-heading"><div><b>外部サービス</b><p>Todoist・Googleカレンダーなどの接続状況。</p></div><span class="settings-status pending">順次対応</span></div>
-          <div class="integration-list"><div><span>Todoist</span><small>タスク同期：未接続</small></div><div><span>Google Calendar</span><small>予定の読み取り：未接続</small></div></div>
+          <div class="settings-card-heading"><div><b>Todoist タスク同期</b><p>ChatGPTとCLAIRE HOMEが同じタスクを参照するための共有データ基盤。</p></div><span class="settings-status pending" id="todoistStatus">未接続</span></div>
+          <div class="integration-list"><div><span>Todoist</span><small id="todoistSyncStatus">まだ同期していません。</small></div><div><span>Google Calendar</span><small>未接続・次の段階で対応</small></div></div>
+          <div class="chat-config-actions"><button id="syncTodoistBtn" class="primary-btn" type="button">Todoistと同期</button></div>
+          <p id="todoistSyncMessage" class="settings-help" role="status">最初の同期はTodoistから読み取るだけです。既存の端末内データは削除・上書きしません。</p>
         </article>
         <div class="settings-section-title"><span>02</span><div><b>データ管理</b><small>バックアップ・復元・端末内データ</small></div></div>
         <article class="panel content-panel settings-card settings-list">
           <div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div>
           <div><div><b>バックアップの統合</b><p>既存データを残したまま、新しいタスク・プロジェクト・メモを追加します。</p></div><label class="secondary-btn file-label">ファイルを選択<input id="importFile" type="file" accept="application/json,.json" hidden></label></div>
-          <div><div><b>この端末のデータ</b><p>ブラウザ内に保存されます。別端末との自動同期はまだありません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div>
+          <div><div><b>この端末のデータ</b><p>ブラウザ内に保存されます。Todoist連携を設定すると、同期したタスクをこの端末に表示できます。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div>
         </article>
         <div class="settings-section-title"><span>03</span><div><b>プライバシーと安全</b><small>データの扱い・権限</small></div></div>
         <article class="panel content-panel settings-card">
@@ -103,7 +104,7 @@
         </article>
         <div class="settings-section-title"><span>04</span><div><b>アプリ情報</b><small>バージョン・更新</small></div></div>
         <article class="panel content-panel settings-card app-info-card">
-          <div><span>アプリ</span><b>CLAIRE HOME MK2</b></div><div><span>バージョン</span><b>0.8.0</b></div><div><span>運用方針</span><b>Freeプランのみ</b></div>
+          <div><span>アプリ</span><b>CLAIRE HOME MK2</b></div><div><span>バージョン</span><b>0.9.0</b></div><div><span>運用方針</span><b>Freeプランのみ</b></div>
           <button id="settingsUpdateBtn" class="secondary-btn" type="button">最新版を確認</button>
         </article>
       </section>
