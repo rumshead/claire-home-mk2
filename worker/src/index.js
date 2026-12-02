@@ -35,6 +35,42 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "claire-chat", provider: "cloudflare-workers-ai", model: env.AI_MODEL || "@cf/google/gemma-4-26b-a4b-it" }, 200);
     }
+    if (url.pathname === "/todoist/snapshot" && request.method === "GET") {
+      if (!env.TODOIST_API_TOKEN) return json({ error: "Todoist連携が未設定です。Worker secret TODOIST_API_TOKEN を登録してください。" }, 503);
+      try {
+        const headers = { Authorization: `Bearer ${env.TODOIST_API_TOKEN}` };
+        async function allPages(path) {
+          const rows = [];
+          let cursor = "";
+          for (let page = 0; page < 10; page++) {
+            const target = new URL("https://api.todoist.com/api/v1/" + path);
+            target.searchParams.set("limit", "200");
+            if (cursor) target.searchParams.set("cursor", cursor);
+            const response = await fetch(target, { headers });
+            if (!response.ok) throw new Error("Todoist API returned " + response.status);
+            const payload = await response.json();
+            if (!Array.isArray(payload.results)) throw new Error("Todoist API response format was unexpected");
+            rows.push(...payload.results);
+            cursor = payload.next_cursor || "";
+            if (!cursor) break;
+          }
+          return rows;
+        }
+        const [projects, tasks] = await Promise.all([allPages("projects"), allPages("tasks")]);
+        return json({
+          connected: true,
+          fetchedAt: new Date().toISOString(),
+          projects: projects.map(p => ({ id: p.id, name: p.name, description: p.description || "" })),
+          tasks: tasks.map(t => ({
+            id: t.id, project_id: t.project_id, content: t.content,
+            description: t.description || "", due_date: t.due?.date || t.due_date || "",
+            priority: Number(t.priority) || 1, updated_at: t.updated_at || t.added_at || ""
+          }))
+        }, 200);
+      } catch (error) {
+        return json({ error: "Todoistからデータを取得できませんでした。認証情報と接続状態を確認してください。" }, 502);
+      }
+    }
     if (url.pathname !== "/chat" || request.method !== "POST") return json({ error: "Not found" }, 404);
     if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding is not configured" }, 503);
 
