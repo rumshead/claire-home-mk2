@@ -13,7 +13,7 @@ CLAIRE HOME chat uses Cloudflare Workers AI. It does not use the OpenAI API and 
 
 See `worker/README.md`. Deploy the Worker with a Workers AI binding named `AI`, then **protect it behind Cloudflare Access for All traffic**. Create an Allow policy for only your own email address. Do not leave the Worker publicly accessible.
 
-A secret token embedded in a public GitHub Pages app can be extracted by visitors. CLAIRE HOME therefore no longer stores an app token.
+A secret token embedded in a public GitHub Pages app can be extracted by visitors. CLAIRE HOME therefore no longer stores an app token. The Worker also checks Cloudflare's trusted `ctx.access` context, so a forged request header is not enough.
 
 ## Connect the PWA
 
