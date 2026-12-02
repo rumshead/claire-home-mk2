@@ -8,7 +8,8 @@ Personal command-center PWA prototype.
 - Project list management
 - Personal memo storage
 - JSON backup and restore
-- Claire chat UI with local conversation history and configurable secure API adapter\n- Offline shell caching through a service worker
+- Claire chat UI with local conversation history and a secure Cloudflare Workers AI adapter
+- Offline shell caching through a service worker
 - PWA manifest and app icon
 
 ## Deploy with GitHub Pages
@@ -20,10 +21,10 @@ Personal command-center PWA prototype.
 6. Open that URL in Safari on iPhone, tap Share, then **Add to Home Screen**.
 
 ## Data and privacy
-The app stores tasks, projects, and memos in this browser's localStorage. They are not uploaded to GitHub and are not automatically synchronized to another device. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
+The app stores tasks, projects, memos, and chat history in this browser's localStorage. They are not uploaded to GitHub and are not automatically synchronized to another device. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
 
 ## Not connected yet
-Google Calendar and Todoist are not integrated yet. Live AI chat requires deploying the optional Cloudflare Worker and configuring OpenAI API secrets; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
+Google Calendar and Todoist are not integrated yet. Live AI chat requires deploying the optional Cloudflare Worker and configuring its Workers AI binding and private app token; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
 
 ## Development
 Static HTML/CSS/JavaScript. No build step required.
