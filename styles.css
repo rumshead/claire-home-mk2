@@ -181,3 +181,23 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
   }
   #detailContent{min-width:0;max-width:100%;overflow-wrap:anywhere}
 }
+
+/* Task-detail dialog: lock the dialog frame; only its contents scroll vertically. */
+@media(max-width:700px){
+  #detailDialog.detail-dialog[open]{
+    box-sizing:border-box!important;position:fixed!important;
+    inset-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))!important;
+    inset-inline:4px!important;width:calc(100% - 8px)!important;
+    min-width:0!important;max-width:calc(100% - 8px)!important;
+    height:auto!important;max-height:none!important;margin:0!important;padding:0!important;
+    transform:none!important;overflow-x:clip!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;touch-action:pan-y!important
+  }
+  #detailContent{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:clip!important}
+  #detailContent *{min-width:0}
+  #detailContent .detail-head,#detailContent .task-mini-chat-head,#detailContent .detail-footer{max-width:100%;overflow-wrap:anywhere}
+  #detailContent .detail-head>div,#detailContent .task-mini-chat-head>div{flex:1 1 0;min-width:0}
+  #detailContent .task-mini-chat-head .text-btn{flex:0 0 auto;max-width:38%;white-space:normal}
+  #detailContent .detail-two{grid-template-columns:minmax(0,1fr)}
+  #detailContent input,#detailContent textarea,#detailContent select{box-sizing:border-box;max-width:100%;min-width:0}
+}
