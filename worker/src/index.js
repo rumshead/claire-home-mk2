@@ -228,6 +228,57 @@ export default {
       }
     }
 
+    if (url.pathname === "/memory/suggest" && request.method === "POST") {
+      if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding is not configured" }, 503);
+      const rawBody = await request.text();
+      if (rawBody.length > 24000) return json({ error: "Request too large" }, 413);
+      let body;
+      try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid JSON" }, 400); }
+      if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 12) return json({ error: "Send between 1 and 12 messages" }, 400);
+      const transcript = [];
+      for (const message of body.messages) {
+        if (!message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string" || !message.content.trim() || message.content.length > 2000) return json({ error: "Invalid message format" }, 400);
+        transcript.push((message.role === "user" ? "USER: " : "CLAIRE: ") + message.content);
+      }
+      const prompt = `次の会話から、今後の会話や作業に役立つ可能性が高い「長期的で明確な情報」だけを記憶候補として抽出してください。
+重要なルール:
+- USERが明確に述べた事実・継続的な好み・プロジェクトの決定や制約だけを候補にする。CLAIRE側の推測や提案だけを事実として保存しない。
+- 一時的な予定、短期的な気分、雑談、単発の質問、曖昧な内容は候補にしない。
+- 健康・診断・政治・宗教・性的情報・金融情報・個人を特定する情報など、慎重な扱いが必要な情報は候補にしない。
+- 既存記憶との重複や、根拠のない補完を避ける。候補がなければ空配列にする。
+- 最大5件。内容は短く、1件1事実にする。
+- JSONだけを返す。Markdownや説明文は付けない。
+形式: {"suggestions":[{"category":"profile|project|preference|workflow","title":"100文字以内","content":"1000文字以内","importance":1,"reason":"短い根拠"}]}
+会話:
+${transcript.join("\\n")}`;
+      try {
+        const model = env.AI_MODEL || "@cf/google/gemma-4-26b-a4b-it";
+        const result = await env.AI.run(model, { messages: [
+          { role: "system", content: "あなたは慎重な記憶整理アシスタントです。指定されたJSON形式だけを返してください。" },
+          { role: "user", content: prompt }
+        ], max_completion_tokens: 700, temperature: 0.2, chat_template_kwargs: { enable_thinking: false } });
+        const rawOutput = typeof result?.response === "string" ? result.response : result?.choices?.[0]?.message?.content;
+        const output = Array.isArray(rawOutput) ? rawOutput.filter(p => p?.type === "text").map(p => p.text).join("") : String(rawOutput || "");
+        const start = output.indexOf("{"), end = output.lastIndexOf("}");
+        if (start < 0 || end <= start) return json({ suggestions: [] }, 200);
+        const parsed = JSON.parse(output.slice(start, end + 1));
+        const allowed = ["profile", "project", "preference", "workflow"];
+        const suggestions = (Array.isArray(parsed.suggestions) ? parsed.suggestions : []).slice(0, 5).filter(item =>
+          item && allowed.includes(item.category) && typeof item.title === "string" && item.title.trim() &&
+          typeof item.content === "string" && item.content.trim()
+        ).map(item => ({
+          category: item.category,
+          title: item.title.trim().slice(0, 100),
+          content: item.content.trim().slice(0, 1000),
+          importance: Math.max(1, Math.min(5, Math.round(Number(item.importance) || 3))),
+          reason: typeof item.reason === "string" ? item.reason.trim().slice(0, 160) : ""
+        }));
+        return json({ suggestions }, 200);
+      } catch {
+        return json({ error: "記憶候補を作成できませんでした。無料枠の上限、または一時的な接続エラーの可能性があります。" }, 503);
+      }
+    }
+
     if (url.pathname !== "/chat" || request.method !== "POST") return json({ error: "Not found" }, 404);
     if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding is not configured" }, 503);
 
