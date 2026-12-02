@@ -46,3 +46,15 @@ No app token or provider API key is needed.
 - `POST /chat` accepts `{ "messages": [{ "role": "user", "content": "..." }] }`.
 - Conversation history remains in the browser and is sent to Workers AI for each reply.
 - The Worker does not store conversation history.
+
+## Todoist snapshot sync (read-only first)
+
+The Worker exposes `GET /todoist/snapshot` behind the same Cloudflare Access protection as chat. It reads active tasks and projects from Todoist API v1 and returns a minimized snapshot. It does not write to Todoist or delete local PWA records.
+
+Configure the Todoist personal API token as a Worker secret, never as a checked-in variable:
+
+```sh
+npx wrangler secret put TODOIST_API_TOKEN
+```
+
+Paste the token only into the Wrangler secret prompt. Do not put it in GitHub, chat, frontend settings, or `wrangler.toml`. The PWA uses the existing Worker URL and Cloudflare Access session. ChatGPT continues to use its own Todoist connection; both sides read/write the same Todoist account, while this first PWA milestone only imports Todoist changes into the local view.
