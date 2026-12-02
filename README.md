@@ -54,6 +54,8 @@ Static HTML/CSS/JavaScript. No build step required.
 The iOS Shortcut should save a JSON file containing one daily snapshot. Supported fields: `date` (YYYY-MM-DD), `steps`, `walkingDistanceKm`, `cyclingDistanceKm`, `sleepHours`, `activeEnergyKcal`, optional `commute[]`, and optional `workouts[]` entries with `type`, `name`, `startTime`, `distanceKm`, `durationMinutes`, `activeEnergyKcal`, `routeSummary`, and `source`. Strava workouts can be shown when they are synced into Apple Health and the user-created Shortcut exports those workout fields. This does not provide raw GPS route coordinates; only a text route summary is stored. Import the file from Claire’s Topics. The app retains up to 30 daily snapshots locally.
 
 
+For the Strava-through-Apple-Health workflow, see [docs/STRAVA_HEALTH_IMPORT.md](docs/STRAVA_HEALTH_IMPORT.md). The built-in Shortcuts app's ability to read workout records and GPS routes must be verified on the actual iPhone; the PWA does not claim direct HealthKit access or raw GPS map rendering.
+
 ### Google Calendar setup
 
 Create an OAuth 2.0 Client ID of type **Web application** in Google Cloud Console. Add the published site origin (for example `https://rumshead.github.io`) to Authorized JavaScript origins, enable the Google Calendar API, and use the client ID in the Calendar view. The requested scope is `calendar.readonly`; the app does not write calendar data. Google access tokens are memory-only; after a fresh PWA launch, re-authorization may be needed to fetch live events. Cached event summaries remain visible.
