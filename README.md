@@ -47,3 +47,8 @@ Static HTML/CSS/JavaScript. No build step required.
 - On touch devices, horizontal swipes navigate the main tabs in order (Overview, Tasks, Projects, Chat, Calendar, Memory); vertical scrolling and interactive controls are left alone.
 
 - Main-tab changes settle with a 800 ms, slow and gentle directional ease-out transition after the swipe is released; the page does not track the finger horizontally.
+
+
+### Apple Health import format
+
+The iOS Shortcut should save a JSON file containing one daily snapshot. Supported fields: `date` (YYYY-MM-DD), `steps`, `walkingDistanceKm`, `cyclingDistanceKm`, `sleepHours`, `activeEnergyKcal`, and optional `commute[]` entries with `mode`, `label`, `origin`, `destination`, `routeSummary`, `distanceKm`, and `durationMinutes`. Import the file from Claire’s Topics. The app retains up to 30 daily snapshots locally.
