@@ -153,6 +153,48 @@
     $("chatConfigStatus").textContent="接続を確認しています…";
     try{const r=await fetch(c.endpoint+"/health",{credentials:"include"});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"HTTP "+r.status);$("chatConfigStatus").textContent="接続成功。クレアのAPIは応答しています。";}catch(err){$("chatConfigStatus").textContent="接続できませんでした："+err.message;}
   });
+  async function syncTodoist() {
+    const button=$("syncTodoistBtn"), message=$("todoistSyncMessage"), status=$("todoistStatus");
+    const endpoint=getChatConfig().endpoint;
+    if(!endpoint){message.textContent="先にWorkerのURLを設定し、Cloudflare Accessへログインしてください。";return;}
+    button.disabled=true;button.textContent="同期中…";message.textContent="Todoistからプロジェクトと未完了タスクを取得しています…";
+    try {
+      const response=await fetch(endpoint.replace(/\/$/,"")+"/todoist/snapshot",{credentials:"include"});
+      const snapshot=await response.json().catch(()=>({}));
+      if(!response.ok||!snapshot.connected)throw new Error(snapshot.error||"HTTP "+response.status);
+      const projectMap=new Map();
+      for(const remote of snapshot.projects||[]){
+        let local=data.projects.find(p=>p.externalId===remote.id)||data.projects.find(p=>p.name===remote.name);
+        if(!local){local={id:"todoist-project-"+remote.id,name:remote.name,description:remote.description||"",externalId:remote.id,source:"todoist"};data.projects.push(local);}
+        else {local.externalId=remote.id;local.source=local.source||"todoist";if(!local.description&&remote.description)local.description=remote.description;}
+        projectMap.set(remote.id,local.id);
+      }
+      let added=0,updated=0;
+      for(const remote of snapshot.tasks||[]){
+        const projectId=projectMap.get(remote.project_id)||null;
+        let local=data.tasks.find(t=>t.externalId===remote.id);
+        if(!local)local=data.tasks.find(t=>!t.externalId&&t.title===remote.content&&t.projectId===projectId);
+        const priority=remote.priority>=3?1:remote.priority===2?2:3;
+        if(!local){
+          local={id:"todoist-task-"+remote.id,title:remote.content,priority,projectId,description:remote.description||"",notes:"",steps:[],progress:0,nextAction:"",done:false,createdAt:remote.updated_at||new Date().toISOString(),source:"todoist",externalId:remote.id};
+          data.tasks.push(local);added++;
+        } else {
+          Object.assign(local,{externalId:remote.id,source:"todoist",title:remote.content,priority,projectId,description:remote.description||local.description||"",dueDate:remote.due_date||local.dueDate||"",updatedAt:remote.updated_at||local.updatedAt});
+          updated++;
+        }
+      }
+      data.todoistSync={fetchedAt:snapshot.fetchedAt||new Date().toISOString(),taskCount:(snapshot.tasks||[]).length,projectCount:(snapshot.projects||[]).length};
+      save();
+      status.textContent="接続済み";status.classList.remove("pending");
+      $("todoistSyncStatus").textContent="最終同期："+new Date(data.todoistSync.fetchedAt).toLocaleString("ja-JP");
+      message.textContent="同期完了。新規 "+added+" 件・更新 "+updated+" 件。既存の端末内タスクは保持しています。";
+      notify("Todoistの同期が完了したよ");
+    } catch(error) {
+      status.textContent="接続エラー";status.classList.add("pending");
+      message.textContent="同期できませんでした："+error.message;
+    } finally {button.disabled=false;button.textContent="Todoistと同期";}
+  }
+  $("syncTodoistBtn").addEventListener("click",syncTodoist);
   initChatSettings();
 
   if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
