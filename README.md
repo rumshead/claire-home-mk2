@@ -3,7 +3,7 @@
 Personal command-center PWA prototype.
 
 ## Included
-- Responsive dark navy / champagne-gold dashboard with compact full-width mobile layout and horizontal page movement disabled on touch devices
+- Responsive dark navy / champagne-gold dashboard with compact full-width mobile layout with vertical-only touch panning
 - Task detail workspace: descriptions, due dates, priority, project assignment, next actions, notes, step checklists, and automatic progress percentages
 - Consistent completion state: finishing every step completes the task; reopening a task resets its unfinished steps
 - Task cards show project labels, importance, status, progress, and the next action at a glance
