@@ -13,7 +13,7 @@ Personal command-center PWA prototype.
 - Personal memo storage
 - JSON backup and non-destructive merge import (existing tasks and memos are preserved)
 - Claire chat UI with local conversation history and a secure Cloudflare Workers AI adapter
-- In-app manual update check and reload control
+- Universal settings center opened from the persistent top-right gear button\n- Integration-key status area reserved for secure backend-issued pairing\n- In-app manual update check and reload control
 - Network-first service worker updates with offline fallback
 - PWA manifest and app icon
 
