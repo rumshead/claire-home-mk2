@@ -204,8 +204,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 
 
 /* Soft directional settling when a tab changes; the page itself never follows the finger. */
-.view.view-enter-forward{animation:claire-view-forward 360ms cubic-bezier(.22,1,.36,1) both}
-.view.view-enter-back{animation:claire-view-back 360ms cubic-bezier(.22,1,.36,1) both}
-@keyframes claire-view-forward{from{opacity:.72;transform:translate3d(14px,0,0);filter:blur(1px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
-@keyframes claire-view-back{from{opacity:.72;transform:translate3d(-14px,0,0);filter:blur(1px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+.view.view-enter-forward{animation:claire-view-forward 560ms cubic-bezier(.16,1,.3,1) both}
+.view.view-enter-back{animation:claire-view-back 560ms cubic-bezier(.16,1,.3,1) both}
+@keyframes claire-view-forward{from{opacity:.82;transform:translate3d(18px,0,0);filter:blur(.6px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes claire-view-back{from{opacity:.82;transform:translate3d(-18px,0,0);filter:blur(.6px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.view.view-enter-forward,.view.view-enter-back{animation:none}}
