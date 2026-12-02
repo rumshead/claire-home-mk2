@@ -1,10 +1,11 @@
 (() => {
-  const KEY = "claire-home-mk2-v02";
+  const KEY = "claire-home-mk2-v03";
+  const LEGACY_KEY = "claire-home-mk2-v02";
   const $ = (id) => document.getElementById(id);
   const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
   const initial = {tasks:[],projects:[{id:"himawari",name:"HIMAWARI",description:"店舗運営・情報整理"},{id:"crea",name:"PROJECT CREA",description:"TF-100 / ルアー開発"},{id:"study",name:"STUDY",description:"わな猟免許の学習"},{id:"claire",name:"PROJECT CLAIRE",description:"AI秘書の構築"}],memos:[]};
   let data = load(); let filter = "all"; let toastTimer;
-  function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.tasks)&&Array.isArray(v.projects)&&Array.isArray(v.memos))return v;}catch(e){}return structuredClone(initial);}
+  function load(){try{const v=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(LEGACY_KEY));if(v&&Array.isArray(v.tasks)&&Array.isArray(v.projects)&&Array.isArray(v.memos)){return {...v,chatMessages:Array.isArray(v.chatMessages)?v.chatMessages:[]};}}catch(e){}return {...structuredClone(initial),chatMessages:[]};}
   function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function notify(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2300);}
@@ -37,11 +38,60 @@
     const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;render();}
   });
   function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"});}
-  function exportData(){const blob=new Blob([JSON.stringify({schema:"claire-home-mk2",version:2,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="claire-home-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);notify("バックアップを書き出したよ");}
+  function exportData(){const backup={...data};delete backup.chatConfig;const blob=new Blob([JSON.stringify({schema:"claire-home-mk2",version:3,exportedAt:new Date().toISOString(),data:backup},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="claire-home-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);notify("バックアップを書き出したよ");}
   $("exportBtn").addEventListener("click",exportData);$("settingsExport").addEventListener("click",exportData);
-  $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const d=parsed.data||parsed;if(!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.memos))throw new Error("invalid");if(!confirm("現在のデータを読み込んだ内容で置き換えますか？"))return;data=d;save();notify("バックアップを復元したよ");}catch(err){alert("読み込めないファイルです。CLAIRE HOMEのJSONバックアップを選んでね。");}finally{e.target.value="";}});
+  $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const d=parsed.data||parsed;if(!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.memos))throw new Error("invalid");if(!confirm("現在のデータを読み込んだ内容で置き換えますか？"))return;data={...d,chatMessages:Array.isArray(d.chatMessages)?d.chatMessages:[]};save();notify("バックアップを復元したよ");}catch(err){alert("読み込めないファイルです。CLAIRE HOMEのJSONバックアップを選んでね。");}finally{e.target.value="";}});
   $("resetBtn").addEventListener("click",()=>{if(confirm("すべてのタスク・プロジェクト・メモを削除します。続けますか？")&&confirm("この操作は取り消せません。本当に消去しますか？")){data=structuredClone(initial);save();notify("初期状態に戻したよ");}});
   function online(){const on=navigator.onLine;$("connection").innerHTML=on?"<i></i> ONLINE":"<i style='background:#d9b878'></i> OFFLINE";}
   window.addEventListener("online",online);window.addEventListener("offline",online);online();render();
-  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+  // Claire chat: local history, explicit context, server-side provider credentials.
+  const CHAT_CONFIG_KEY="claire-chat-config-v1";
+  let chatBusy=false;
+  function getChatConfig(){try{return JSON.parse(localStorage.getItem(CHAT_CONFIG_KEY))||{endpoint:"",token:""};}catch(e){return {endpoint:"",token:""};}}
+  function saveChatConfig(config){localStorage.setItem(CHAT_CONFIG_KEY,JSON.stringify(config));}
+  function chatReady(){const c=getChatConfig();return Boolean(c.endpoint&&c.token);}
+  function renderChat(){
+    const root=$("chatMessages");if(!root)return;
+    if(!data.chatMessages.length){root.innerHTML='<div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。最初に設定で安全な接続先を登録すると、AIチャットが使えるようになるよ。</p></div>';return;}
+    root.innerHTML=data.chatMessages.map(m=>'<div class="chat-message '+(m.role==="user"?"user":"assistant")+'"><span class="chat-role">'+(m.role==="user"?"しょうたクン":"CLAIRE")+'</span><div class="chat-bubble">'+esc(m.content).replace(/\n/g,"<br>")+'</div><time>'+esc(new Date(m.createdAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))+'</time></div>').join("");
+    root.scrollTop=root.scrollHeight;
+  }
+  function setChatNotice(message,error=false){const n=$("chatNotice");if(n){n.textContent=message;n.classList.toggle("error",error);}}
+  function initChatSettings(){
+    const c=getChatConfig();if($("chatEndpoint"))$("chatEndpoint").value=c.endpoint||"";if($("chatToken"))$("chatToken").value=c.token||"";
+    if($("chatConfigStatus"))$("chatConfigStatus").textContent=chatReady()?"接続設定を保存済み。接続テストを実行できます。":"未設定。接続先とトークンを登録してください。";
+    renderChat();
+  }
+  $("chatForm").addEventListener("submit",async e=>{
+    e.preventDefault();if(chatBusy)return;
+    const text=$("chatInput").value.trim();if(!text)return;
+    if(!chatReady()){setChatNotice("先に「設定」からAPI接続先とアプリ用トークンを登録してね。",true);return;}
+    const config=getChatConfig();
+    data.chatMessages.push({role:"user",content:text,createdAt:new Date().toISOString()});$("chatInput").value="";save();renderChat();
+    chatBusy=true;$("chatSend").disabled=true;$("chatSend").textContent="送信中…";setChatNotice("クレアが考えています…");
+    try{
+      const history=data.chatMessages.slice(-20).map(m=>({role:m.role,content:m.content}));
+      const response=await fetch(config.endpoint.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+config.token},body:JSON.stringify({messages:history})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"サーバーからエラーが返されました ("+response.status+")");
+      if(typeof result.reply!=="string"||!result.reply.trim())throw new Error("応答が空でした。もう一度試してね。");
+      data.chatMessages.push({role:"assistant",content:result.reply,createdAt:new Date().toISOString()});save();renderChat();setChatNotice("クレアから返信が届きました。");
+    }catch(err){setChatNotice("送信できませんでした："+err.message+"。入力内容は履歴に残しています。",true);}
+    finally{chatBusy=false;$("chatSend").disabled=false;$("chatSend").textContent="送信";}
+  });
+  $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit();}});
+  $("clearChat").addEventListener("click",()=>{if(confirm("この端末に保存されたクレアとの会話履歴をすべて削除しますか？")){data.chatMessages=[];save();renderChat();setChatNotice("会話履歴を削除しました。");}});
+  $("chatConfigForm").addEventListener("submit",e=>{
+    e.preventDefault();const endpoint=$("chatEndpoint").value.trim().replace(/\/$/,"");const token=$("chatToken").value.trim();
+    if(!/^https:\/\//.test(endpoint)||!token){$("chatConfigStatus").textContent="HTTPSのURLとトークンを入力してください。";return;}
+    saveChatConfig({endpoint,token});$("chatConfigStatus").textContent="設定をこの端末に保存しました。接続テストを実行してください。";setChatNotice("接続設定を保存しました。");
+  });
+  $("testChatConnection").addEventListener("click",async()=>{
+    const c=getChatConfig();if(!c.endpoint||!c.token){$("chatConfigStatus").textContent="先にURLとトークンを保存してください。";return;}
+    $("chatConfigStatus").textContent="接続を確認しています…";
+    try{const r=await fetch(c.endpoint+"/health",{headers:{"Authorization":"Bearer "+c.token}});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"HTTP "+r.status);$("chatConfigStatus").textContent="接続成功。クレアのAPIは応答しています。";}catch(err){$("chatConfigStatus").textContent="接続できませんでした："+err.message;}
+  });
+  initChatSettings();
+\n  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
