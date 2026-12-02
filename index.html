@@ -75,13 +75,17 @@
         <div class="settings-intro panel"><span class="settings-intro-icon">⚙</span><div><b>ここから、すべてを整える。</b><p>アプリの基本設定、外部サービスとの連携、データとプライバシーをまとめて管理します。</p></div></div>
         <div class="settings-section-title"><span>01</span><div><b>連携と接続</b><small>外部サービス・クレアとの接続</small></div></div>
         <article class="panel content-panel settings-card">
-          <div class="settings-card-heading"><div><b>安全な認証</b><p>CLAIRE HOMEはCloudflare Accessで本人確認し、Todoistの認証情報はWorker側だけに保存します。</p></div><span class="settings-status pending">Access認証</span></div>
-          <p class="settings-help">共有の統合キーを公開アプリへ入力する方式は採用しません。iPhoneはCloudflare Accessのログインセッションを使い、ChatGPT側はTodoist連携を使います。</p>
+          <div class="settings-card-heading"><div><b>本人認証</b><p>CLAIRE HOME専用パスフレーズでログインします。パスワード照合とセッション発行はWorker側で行います。</p></div><span class="settings-status pending" id="authStatus">未ログイン</span></div>
+          <form id="authForm" class="stack-form chat-config">
+            <label>専用パスフレーズ<input id="authPassword" type="password" minlength="16" maxlength="256" autocomplete="current-password" placeholder="16文字以上の専用パスフレーズ" required></label>
+            <div class="chat-config-actions"><button class="primary-btn" type="submit">ログイン</button><button id="logoutBtn" class="secondary-btn" type="button">ログアウト</button></div>
+            <p id="authMessage" class="settings-help" role="status">Worker SecretsにAPP_PASSWORDとSESSION_SIGNING_KEYを設定後、ログインできます。パスフレーズはチャットに送らないでください。</p>
+          </form>
         </article>
         <article class="panel content-panel settings-card">
-          <div class="settings-card-heading"><div><b>クレア AI チャット</b><p>Cloudflare Workerの接続先を設定します。認証情報はWorker側で管理します。</p></div><span class="settings-status" id="chatSettingsStatus">接続状態を確認中</span></div>
+          <div class="settings-card-heading"><div><b>クレア AI チャット</b><p>Cloudflare Workerの接続先を設定します。本人認証後にAIチャットとTodoist同期を利用できます。</p></div><span class="settings-status" id="chatSettingsStatus">接続状態を確認中</span></div>
           <form id="chatConfigForm" class="stack-form chat-config">
-            <label>APIエンドポイント<input id="chatEndpoint" type="url" placeholder="https://claire-home-chat.your-subdomain.workers.dev" autocomplete="url"></label>
+            <label>APIエンドポイント<input id="chatEndpoint" type="url" placeholder="https://claire-home-mk2.your-subdomain.workers.dev" autocomplete="url"></label>
             <div class="chat-config-actions"><button class="primary-btn" type="submit">接続先を保存</button><button id="testChatConnection" class="secondary-btn" type="button">接続テスト</button></div>
             <p id="chatConfigStatus" class="muted" role="status">WorkerのURLを登録してください。</p>
           </form>
@@ -104,7 +108,7 @@
         </article>
         <div class="settings-section-title"><span>04</span><div><b>アプリ情報</b><small>バージョン・更新</small></div></div>
         <article class="panel content-panel settings-card app-info-card">
-          <div><span>アプリ</span><b>CLAIRE HOME MK2</b></div><div><span>バージョン</span><b>0.9.0</b></div><div><span>運用方針</span><b>Freeプランのみ</b></div>
+          <div><span>アプリ</span><b>CLAIRE HOME MK2</b></div><div><span>バージョン</span><b>1.0.0</b></div><div><span>運用方針</span><b>Freeプランのみ</b></div>
           <button id="settingsUpdateBtn" class="secondary-btn" type="button">最新版を確認</button>
         </article>
       </section>
