@@ -43,3 +43,5 @@ Static HTML/CSS/JavaScript. No build step required.
 - Embedded task mini chat: chat directly below the task progress summary in a task detail view, sharing the same transcript as that task's full chat room; mobile input avoids iOS focus zoom.
 - Task detail on touch devices supports a rightward swipe from the left screen edge to close.
 - On touch devices, horizontal swipes navigate the main tabs in order (Overview, Tasks, Projects, Chat, Calendar, Memory); vertical scrolling and interactive controls are left alone.
+
+- Main-tab changes settle with a short directional ease-out transition after the swipe is released; the page does not track the finger horizontally.
