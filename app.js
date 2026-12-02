@@ -138,7 +138,7 @@
     const go=e.target.closest("[data-goto]");if(go)showView(go.dataset.goto);
     const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;render();}
   });
-  function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));if(id==="chatView")renderChat();window.scrollTo({top:0,behavior:"smooth"});}
+  function showView(id){const current=document.querySelector(".view.active");const fromIndex=current?swipeViewOrder.indexOf(current.id):-1;const toIndex=swipeViewOrder.indexOf(id);const direction=fromIndex>=0&&toIndex>=0&&fromIndex!==toIndex?(toIndex>fromIndex?"forward":"back"):null;document.querySelectorAll(".view").forEach(v=>{v.classList.toggle("active",v.id===id);v.classList.remove("view-enter-forward","view-enter-back");});const target=$(id);if(target&&direction){target.classList.add(direction==="forward"?"view-enter-forward":"view-enter-back");target.addEventListener("animationend",()=>target.classList.remove("view-enter-forward","view-enter-back"),{once:true});}document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));if(id==="chatView")renderChat();window.scrollTo({top:0,behavior:"smooth"});}
   let updateReloadRequested = false;
   async function checkForAppUpdate(){
     const button=$("updateAppBtn");
