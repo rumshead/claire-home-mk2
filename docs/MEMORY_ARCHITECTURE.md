@@ -124,5 +124,5 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 ## Main-tab transition
 
 - Swiping selects the adjacent main tab after the gesture is released; the document/page itself does not translate with the finger.
-- The incoming view uses a subtle 560 ms directional ease-out settle (small horizontal offset, opacity, and very light blur), then returns to its resting position.
+- The incoming view uses a subtle 800 ms slow directional ease-out settle (small horizontal offset, restrained opacity, and barely perceptible blur), then returns to its resting position.
 - Reduced-motion preferences disable the transition. The tab order and gesture thresholds remain unchanged.
