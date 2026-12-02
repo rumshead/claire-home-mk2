@@ -10,7 +10,8 @@ Personal command-center PWA prototype.
 - Project detail workspace: editable project goals, linked tasks, and completion progress
 - Local task management (add, complete, filter, delete)
 - Project list management
-- Personal memo storage
+- Personal memo storage and curated structured memory records
+- Confirmed memory context can be explicitly enabled or disabled for AI chat
 - JSON backup and non-destructive merge import (existing tasks and memos are preserved)
 - Claire chat UI with local conversation history and a secure Cloudflare Workers AI adapter
 - Universal settings center opened from the persistent top-right gear button
@@ -29,7 +30,7 @@ Personal command-center PWA prototype.
 6. Open that URL in Safari on iPhone, tap Share, then **Add to Home Screen**.
 
 ## Data and privacy
-The app stores tasks, projects, memos, and chat history in this browser's localStorage. Todoist snapshots are merged into this local data; local-only records are preserved. They are not uploaded to GitHub and are not automatically synchronized to another device. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
+The app stores tasks, projects, memos, structured memories, and chat history in this browser's localStorage. Todoist snapshots are merged into this local data; local-only records are preserved. They are not uploaded to GitHub and are not automatically synchronized to another device. Confirmed structured memories are sent with chat requests only while the memory-context toggle is enabled; the Worker validates and limits this context. Ordinary memos, tasks, and the full workspace are not automatically sent. Export a JSON backup before clearing browser data or switching devices. The repository is public, so do not commit personal notes, secrets, API keys, or private records.
 
 ## Not connected yet
 Google Calendar is not integrated yet. Todoist sync is read-only from Todoist into the PWA and requires the Worker secret `TODOIST_API_TOKEN`. Live AI chat requires deploying the optional Cloudflare Worker, configuring its Workers AI binding, and setting Worker Secrets for password authentication; see `docs/CHAT_API_SETUP.md`. The app is not an always-on background agent.
