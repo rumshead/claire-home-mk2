@@ -29,15 +29,17 @@
         <article class="stat panel"><span>MEMOS</span><strong id="memoCount">0</strong><small>保存したメモ</small></article>
       </section>
       <nav class="tabs" aria-label="メインメニュー">
-        <button class="tab active" data-view="homeView">OVERVIEW</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="chatView">CHAT</button><button class="tab" data-view="calendarView">CALENDAR</button><button class="tab" data-view="memoryView">MEMORY</button>
+        <button class="tab active" data-view="homeView">CLAIRE’S TOPICS</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="chatView">CHAT</button><button class="tab" data-view="calendarView">CALENDAR</button><button class="tab" data-view="memoryView">MEMORY</button>
       </nav>
       <section id="homeView" class="view active">
-        <div class="section-heading"><div><p class="eyebrow">FOCUS</p><h2>今日のコマンドセンター</h2></div><span class="subtle">LOCAL WORKSPACE</span></div>
-        <div class="home-grid">
-          <article class="panel content-panel"><div class="panel-head"><h3>クイックタスク</h3><button class="text-btn" data-goto="tasksView">すべて見る →</button></div><form id="quickTaskForm" class="inline-form"><input id="quickTaskInput" maxlength="120" placeholder="次にやることを入力…" required><button class="primary-btn" type="submit">追加</button></form><ul id="homeTaskList" class="task-list"></ul><p id="homeTaskEmpty" class="empty">タスクはまだありません。</p></article>
-          <article class="panel content-panel"><div class="panel-head"><h3>プロジェクト</h3><button class="text-btn" data-goto="projectsView">管理する →</button></div><div id="homeProjectList" class="project-list"></div><p id="homeProjectEmpty" class="empty">プロジェクトを追加してみよう。</p></article>
+        <div class="section-heading topics-heading"><div><p class="eyebrow">YOUR PERSONAL SECRETARY</p><h2>Claire’s Topics</h2></div><span class="subtle" id="briefingDate"></span></div>
+        <article class="panel briefing-hero"><div class="briefing-hero-top"><div><p class="eyebrow">CLAIRE’S DAILY BRIEFING</p><h3 id="briefingGreeting">おはようございます。</h3><p id="briefingLead" class="briefing-lead">今日の予定とタスクを整理しています。</p></div><span class="briefing-mark">C</span></div><div class="briefing-meta"><span id="briefingRefreshStatus">起動時に最新情報を確認します</span><span id="briefingUpdatedAt"></span></div></article>
+        <div class="topics-grid">
+          <article class="panel content-panel topics-schedule"><div class="panel-head"><div><p class="eyebrow">TODAY’S SCHEDULE</p><h3>今日のスケジュール</h3></div><button class="text-btn" data-goto="calendarView">週間予定 →</button></div><div id="topicScheduleList" class="topic-schedule-list"></div><p id="topicScheduleEmpty" class="empty">今日の予定はまだ取得されていません。Googleカレンダーを接続してください。</p></article>
+          <article class="panel content-panel topics-tasks"><div class="panel-head"><div><p class="eyebrow">PRIORITIES</p><h3>今日のTo-Do</h3></div><button class="text-btn" data-goto="tasksView">すべて見る →</button></div><form id="topicQuickTaskForm" class="inline-form"><input id="topicQuickTaskInput" maxlength="120" placeholder="新しいタスクを追加…" required><button class="primary-btn" type="submit">追加</button></form><ul id="topicTaskList" class="task-list"></ul><p id="topicTaskEmpty" class="empty">未完了タスクはありません。</p></article>
         </div>
-        <article class="panel note-panel"><div class="note-icon">✦</div><div><p class="eyebrow">CLAIRE'S NOTE</p><p>大きな計画も、今日の小さな一歩から。ここを、しょうたクンの仕事とアイデアを整える場所にしていこう。</p></div></article>
+        <article class="panel content-panel health-panel"><div class="panel-head"><div><p class="eyebrow">HEALTH & ROUTINE</p><h3>ヘルスケア・通勤ログ</h3></div><span class="health-source" id="healthSourceStatus">Appleヘルスケア · 未取り込み</span></div><div id="healthMetrics" class="health-metrics"></div><div id="healthCommute" class="health-commute"><p class="empty">ショートカットから今日のヘルスケア情報を取り込めます。</p></div><div class="health-actions"><label class="secondary-btn file-label">ヘルスケアデータを読み込む<input id="healthImportFile" type="file" accept="application/json,.json" hidden></label><small>データはこの端末内だけに保存し、AIへ自動送信しません。</small></div></article>
+        <article class="panel content-panel claire-desk"><div class="panel-head"><div><p class="eyebrow">CLAIRE’S DESK</p><h3>クレアからのメモ</h3></div><span class="subtle">PRIVATE NOTES</span></div><p id="claireDeskNote">今日の予定と優先タスクを確認して、無理のない一日に整えていこう。</p></article>
       </section>
       <section id="tasksView" class="view">
         <div class="section-heading"><div><p class="eyebrow">ACTION MANAGEMENT</p><h2>タスク</h2></div><span class="subtle">端末内に保存</span></div>
@@ -59,12 +61,11 @@
         </article>
       </section>
       <section id="calendarView" class="view">
-        <div class="section-heading"><div><p class="eyebrow">SCHEDULE & TIME</p><h2>カレンダー</h2></div><span class="subtle">GOOGLE CALENDAR · 準備中</span></div>
-        <article class="panel content-panel calendar-connect">
-          <div class="calendar-symbol" aria-hidden="true">◷</div>
-          <div class="calendar-copy"><p class="eyebrow">CONNECTION STATUS</p><h3>まだ接続されていません</h3><p class="muted">ここに今日の予定と今後7日間のスケジュールを表示する予定です。現在はGoogleカレンダーの情報を取得していません。</p><span class="connection-pill"><i></i> NOT CONNECTED</span></div>
-        </article>
-        <article class="panel content-panel"><h3>次のステップ</h3><ol class="calendar-steps"><li>安全な認証用バックエンドを用意</li><li>Googleカレンダーを読み取り専用で接続</li><li>予定の表示・更新時刻・接続状態を実装</li></ol><p class="muted">認証情報はこの公開サイトやブラウザ内には保存しません。</p></article>
+        <div class="section-heading"><div><p class="eyebrow">GOOGLE CALENDAR</p><h2>スケジュール</h2></div><span class="subtle" id="calendarSyncLabel">READ ONLY</span></div>
+        <article class="panel content-panel calendar-connect"><div class="calendar-symbol" aria-hidden="true">◷</div><div class="calendar-copy"><p class="eyebrow">CALENDAR CONNECTION</p><h3 id="calendarConnectionTitle">Googleカレンダー未接続</h3><p class="muted">読み取り専用で、今日から7日間の予定を取得します。予定の作成・変更・削除は行いません。</p><span class="connection-pill" id="calendarConnectionPill"><i></i> NOT CONNECTED</span></div></article>
+        <article class="panel content-panel calendar-settings"><div class="panel-head"><div><p class="eyebrow">SECURE SIGN-IN</p><h3>Googleアカウント接続</h3></div></div><label class="calendar-client-label">Google OAuth クライアントID<input id="calendarClientId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label><div class="chat-config-actions"><button id="saveCalendarClientId" class="secondary-btn" type="button">クライアントIDを保存</button><button id="connectGoogleCalendar" class="primary-btn" type="button">Googleカレンダーに接続・更新</button></div><p id="calendarSyncStatus" class="settings-help" role="status">Google Cloud ConsoleでWebアプリ用OAuthクライアントを作成し、公開サイトのオリジンを登録してください。必要な権限はカレンダーの読み取り専用です。</p></article>
+        <article class="panel content-panel"><div class="panel-head"><div><p class="eyebrow">NEXT 7 DAYS</p><h3>今後7日間</h3></div><span class="subtle" id="calendarFetchedAt">未取得</span></div><div id="weekScheduleList" class="week-schedule-list"></div><p id="weekScheduleEmpty" class="empty">Googleカレンダーを接続すると、ここに予定が表示されます。</p></article>
+        <article class="panel content-panel health-instructions"><h3>Appleヘルスケア連携</h3><p class="muted">iPhoneのショートカットでヘルスケアの歩数・歩行距離・自転車距離・睡眠などを取得し、JSONファイルとしてこのページに読み込めるようにします。GPSルートはヘルスケア側で取得・共有できる範囲に限られます。</p><p class="muted">連携データは端末内に保存されます。健康情報をクレアのAIチャットへ送信することはありません。</p></article>
       </section>
       <section id="memoryView" class="view">
         <div class="section-heading"><div><p class="eyebrow">PERSONAL KNOWLEDGE</p><h2>メモリー</h2></div><span class="subtle">自分用のメモ</span></div>
