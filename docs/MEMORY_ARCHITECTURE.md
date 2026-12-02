@@ -102,3 +102,8 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - Sending from a task detail view uses the existing authenticated `/chat` Worker endpoint and sends the same bounded task/project context and eligible confirmed memories as the full chat view.
 - The full-chat shortcut selects that task's room before opening the chat view, so the conversation continues in place.
 - Mini chat remains local-first and is included in the existing JSON backup because it is stored with its task. No paid service, database, deployment, or billing change is required.
+
+
+## Mobile viewport behavior
+- The document viewport is constrained to the device width; horizontal page overflow and horizontal overscroll are disabled while vertical scrolling remains available.
+- The navigation tab strip retains its own horizontal scrolling when its labels do not fit, without moving the page itself.
