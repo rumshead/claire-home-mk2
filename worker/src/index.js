@@ -231,7 +231,7 @@ export default {
     if (url.pathname === "/memory/suggest" && request.method === "POST") {
       if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI binding is not configured" }, 503);
       const rawBody = await request.text();
-      if (rawBody.length > 24000) return json({ error: "Request too large" }, 413);
+      if (rawBody.length > 30000) return json({ error: "Request too large" }, 413);
       let body;
       try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid JSON" }, 400); }
       if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 12) return json({ error: "Send between 1 and 12 messages" }, 400);
