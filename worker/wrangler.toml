@@ -4,4 +4,7 @@ compatibility_date = "2026-12-02"
 
 [vars]
 ALLOWED_ORIGIN = "https://rumshead.github.io"
-OPENAI_MODEL = "gpt-6.2-astra"
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+
+[ai]
+binding = "AI"
