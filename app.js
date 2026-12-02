@@ -48,9 +48,9 @@
   // Claire chat: local history, explicit context, server-side provider credentials.
   const CHAT_CONFIG_KEY="claire-chat-config-v1";
   let chatBusy=false;
-  function getChatConfig(){try{return JSON.parse(localStorage.getItem(CHAT_CONFIG_KEY))||{endpoint:"",token:""};}catch(e){return {endpoint:"",token:""};}}
-  function saveChatConfig(config){localStorage.setItem(CHAT_CONFIG_KEY,JSON.stringify(config));}
-  function chatReady(){const c=getChatConfig();return Boolean(c.endpoint&&c.token);}
+  function getChatConfig(){try{const saved=JSON.parse(localStorage.getItem(CHAT_CONFIG_KEY))||{};return {endpoint:saved.endpoint||""};}catch(e){return {endpoint:""};}}
+  function saveChatConfig(config){localStorage.setItem(CHAT_CONFIG_KEY,JSON.stringify({endpoint:config.endpoint}));}
+  function chatReady(){return Boolean(getChatConfig().endpoint);}
   function renderChat(){
     const root=$("chatMessages");if(!root)return;
     if(!data.chatMessages.length){root.innerHTML='<div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。最初に設定で安全な接続先を登録すると、AIチャットが使えるようになるよ。</p></div>';return;}
@@ -59,8 +59,8 @@
   }
   function setChatNotice(message,error=false){const n=$("chatNotice");if(n){n.textContent=message;n.classList.toggle("error",error);}}
   function initChatSettings(){
-    const c=getChatConfig();if($("chatEndpoint"))$("chatEndpoint").value=c.endpoint||"";if($("chatToken"))$("chatToken").value=c.token||"";
-    if($("chatConfigStatus"))$("chatConfigStatus").textContent=chatReady()?"接続設定を保存済み。接続テストを実行できます。":"未設定。接続先とトークンを登録してください。";
+    const c=getChatConfig();if($("chatEndpoint"))$("chatEndpoint").value=c.endpoint||"";
+    if($("chatConfigStatus"))$("chatConfigStatus").textContent=chatReady()?"接続先を保存済み。Cloudflare Accessでログイン後、接続テストを実行できます。":"未設定。WorkerのURLを登録してください。";
     renderChat();
   }
   $("chatForm").addEventListener("submit",async e=>{
@@ -72,7 +72,7 @@
     chatBusy=true;$("chatSend").disabled=true;$("chatSend").textContent="送信中…";setChatNotice("クレアが考えています…");
     try{
       const history=data.chatMessages.slice(-20).map(m=>({role:m.role,content:m.content}));
-      const response=await fetch(config.endpoint.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+config.token},body:JSON.stringify({messages:history})});
+      const response=await fetch(config.endpoint.replace(/\/$/,"")+"/chat",{method:"POST",credentials:"include",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({messages:history})});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||"サーバーからエラーが返されました ("+response.status+")");
       if(typeof result.reply!=="string"||!result.reply.trim())throw new Error("応答が空でした。もう一度試してね。");
@@ -83,14 +83,14 @@
   $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit();}});
   $("clearChat").addEventListener("click",()=>{if(confirm("この端末に保存されたクレアとの会話履歴をすべて削除しますか？")){data.chatMessages=[];save();renderChat();setChatNotice("会話履歴を削除しました。");}});
   $("chatConfigForm").addEventListener("submit",e=>{
-    e.preventDefault();const endpoint=$("chatEndpoint").value.trim().replace(/\/$/,"");const token=$("chatToken").value.trim();
-    if(!/^https:\/\//.test(endpoint)||!token){$("chatConfigStatus").textContent="HTTPSのURLとトークンを入力してください。";return;}
-    saveChatConfig({endpoint,token});$("chatConfigStatus").textContent="設定をこの端末に保存しました。接続テストを実行してください。";setChatNotice("接続設定を保存しました。");
+    e.preventDefault();const endpoint=$("chatEndpoint").value.trim().replace(/\/$/,"");
+    if(!/^https:\/\//.test(endpoint)){$("chatConfigStatus").textContent="HTTPSのWorker URLを入力してください。";return;}
+    saveChatConfig({endpoint});$("chatConfigStatus").textContent="接続先をこの端末に保存しました。初回はWorkerのURLを開いてCloudflare Accessにログインしてください。";setChatNotice("接続先を保存しました。");
   });
   $("testChatConnection").addEventListener("click",async()=>{
-    const c=getChatConfig();if(!c.endpoint||!c.token){$("chatConfigStatus").textContent="先にURLとトークンを保存してください。";return;}
+    const c=getChatConfig();if(!c.endpoint){$("chatConfigStatus").textContent="先にWorkerのURLを保存してください。";return;}
     $("chatConfigStatus").textContent="接続を確認しています…";
-    try{const r=await fetch(c.endpoint+"/health",{headers:{"Authorization":"Bearer "+c.token}});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"HTTP "+r.status);$("chatConfigStatus").textContent="接続成功。クレアのAPIは応答しています。";}catch(err){$("chatConfigStatus").textContent="接続できませんでした："+err.message;}
+    try{const r=await fetch(c.endpoint+"/health",{credentials:"include"});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"HTTP "+r.status);$("chatConfigStatus").textContent="接続成功。クレアのAPIは応答しています。";}catch(err){$("chatConfigStatus").textContent="接続できませんでした："+err.message;}
   });
   initChatSettings();
 
