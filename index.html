@@ -16,7 +16,7 @@
       <a class="brand" href="#home" aria-label="CLAIRE HOME">
         <span class="brand-mark">C</span><span><b>CLAIRE</b><small>PERSONAL COMMAND CENTER</small></span>
       </a>
-      <div class="top-actions"><span id="connection" class="status"><i></i> ONLINE</span><button id="exportBtn" class="icon-btn" aria-label="データを書き出す" title="データを書き出す">⇩</button></div>
+      <div class="top-actions"><span id="connection" class="status"><i></i> ONLINE</span><button id="updateAppBtn" class="icon-btn" type="button" aria-label="アプリを更新" title="アプリを更新">↻</button><button id="exportBtn" class="icon-btn" aria-label="データを書き出す" title="データを書き出す">⇩</button></div>
     </header>
     <main>
       <section id="home" class="hero panel">
@@ -72,7 +72,7 @@
       </section>
       <section id="settingsView" class="view">
         <div class="section-heading"><div><p class="eyebrow">PREFERENCES & DATA</p><h2>設定</h2></div></div>
-        <article class="panel content-panel settings-list"><div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div><div><div><b>バックアップの復元</b><p>以前に書き出したJSONファイルを読み込みます。</p></div><label class="secondary-btn file-label">読み込む<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><div><div><b>この端末のデータ</b><p>ブラウザのローカルストレージに保存されます。別端末とは自動同期されません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div><div class="version-row"><span>CLAIRE HOME MK2</span><span>VERSION 0.5.0</span></div></article>
+        <article class="panel content-panel settings-list"><div><div><b>データのバックアップ</b><p>タスク・プロジェクト・メモをJSON形式で保存します。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div><div><div><b>バックアップの復元</b><p>以前に書き出したJSONファイルを読み込みます。</p></div><label class="secondary-btn file-label">読み込む<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><div><div><b>この端末のデータ</b><p>ブラウザのローカルストレージに保存されます。別端末とは自動同期されません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div><div class="version-row"><span>CLAIRE HOME MK2</span><span>VERSION 0.6.0</span></div></article>
         <article class="panel content-panel"><h3>クレア AI チャット接続</h3><p class="muted">Cloudflare WorkerのURLを登録します。ログインはCloudflare Accessで行い、このアプリにパスワードや秘密のトークンを保存しません。</p><form id="chatConfigForm" class="stack-form chat-config"><label>APIエンドポイント<input id="chatEndpoint" type="url" placeholder="https://claire-home-chat.your-subdomain.workers.dev" autocomplete="url"></label><div class="chat-config-actions"><button class="primary-btn" type="submit">接続先を保存</button><button id="testChatConnection" class="secondary-btn" type="button">接続テスト</button></div><p id="chatConfigStatus" class="muted" role="status">WorkerのURLを登録してください。初回はWorkerのURLを開いてCloudflare Accessにログインします。</p></form></article>
         <article class="panel content-panel"><h3>現在の接続について</h3><p class="muted">会話履歴はこの端末のブラウザ内に保存されます。AIへ送信した会話はAI提供元のAPI処理を通ります。タスク・メモ・カレンダー情報は、許可なく会話に含めません。Google Calendar・Todoist連携は別工程です。</p></article>
       </section>
