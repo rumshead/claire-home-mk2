@@ -5,41 +5,44 @@ This Worker uses Cloudflare Workers AI directly. It does not call OpenAI or any 
 ## Free-only design
 
 - Keep the Cloudflare account on the Workers Free plan.
-- Workers AI includes a daily free allocation of 10,000 Neurons.
+- Workers AI currently includes 10,000 Neurons per day at no charge.
 - When the free allocation or another Free-plan limit is reached, requests fail until the limit resets. This Worker has no paid fallback and does not upgrade the account.
-- Do not enable a Paid plan or add prepaid AI Gateway credits if the requirement is strictly zero cost.
-- The selected model is `@cf/google/gemma-4-26b-a4b-it`; change `AI_MODEL` only to another model available on the Free plan.
+- Do not enable a Paid plan or add prepaid AI Gateway credits.
+- The selected model is `@cf/google/gemma-4-26b-a4b-it`, listed by Cloudflare as available on Workers Free.
+
+## Authentication and security
+
+- **Cloudflare Access is mandatory.** Protect this Worker behind Access for **All traffic**, and create an Allow policy for the user's own email address.
+- The app uses the Cloudflare Access browser session cookie. It stores no shared API token or password.
+- The Worker rejects requests missing Cloudflare's Access JWT assertion header as a deployment-safety check. Cloudflare Access itself must enforce authentication; the header-presence check is not a substitute for Access.
+- The app sends a simple cross-origin request (`text/plain`) to avoid an unauthenticated CORS preflight. The Worker only allows the GitHub Pages origin and credentialed requests.
+- Safari/iOS may restrict third-party cookies. If login succeeds but the app cannot connect, check browser cookie settings; we may need to adjust the hosting/authentication architecture.
 
 ## Deploy
 
-The Worker source and `wrangler.toml` are ready in this folder. You can deploy with Wrangler from a computer, or create a Worker in the Cloudflare dashboard and paste `src/index.js`, then add the Workers AI binding named `AI`.
-
-For Wrangler deployment:
+Deploy from a computer with Wrangler:
 
 ```sh
 npm install -g wrangler
 wrangler login
-wrangler secret put CLAIRE_APP_TOKEN
 wrangler deploy
 ```
 
-Generate a random app token with at least 32 random bytes. Store it privately and enter the same value into CLAIRE HOME > Settings. Never commit it to GitHub or send it in chat.
+No app token or provider API key is needed.
 
 ## Dashboard setup
 
 1. Open Workers & Pages and create a Worker named `claire-home-chat`.
-2. Open the Worker settings and add a Workers AI binding with variable name `AI`.
-3. Add the variable `ALLOWED_ORIGIN` = `https://rumshead.github.io`.
-4. Add the variable `AI_MODEL` = `@cf/google/gemma-4-26b-a4b-it`.
-5. Add the secret `CLAIRE_APP_TOKEN` with a long random value.
-6. Deploy the code in `src/index.js`.
+2. Deploy the code in `src/index.js`.
+3. Add a Workers AI binding named `AI`.
+4. Set `AI_MODEL` = `@cf/google/gemma-4-26b-a4b-it`.
+5. In the Worker's Access tab, choose **Protect this Worker behind Access** and protect **All traffic**.
+6. Create an Allow policy limited to the email address used by the user.
+7. Keep the account on Workers Free. Do not enable billing or paid add-ons.
 
-## Security and limits
+## API
 
-- CORS is restricted to the CLAIRE HOME GitHub Pages origin.
-- The Worker requires a bearer app token on `/health` and `/chat`.
-- No OpenAI API key or paid provider key is used.
-- Conversation history stays in the browser and is sent to Cloudflare Workers AI for each reply.
+- `GET /health` returns service status and model.
+- `POST /chat` accepts `{ "messages": [{ "role": "user", "content": "..." }] }`.
+- Conversation history remains in the browser and is sent to Workers AI for each reply.
 - The Worker does not store conversation history.
-- This is a single-user shared-token design. Do not distribute the app token.
-- Cloudflare Free limits apply. Usage above the daily free allocation fails rather than triggering paid fallback.
