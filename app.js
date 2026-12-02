@@ -5,7 +5,7 @@
   const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
   const initial = {tasks:[],projects:[{id:"himawari",name:"HIMAWARI",description:"店舗運営・情報整理"},{id:"crea",name:"PROJECT CREA",description:"TF-100 / ルアー開発"},{id:"study",name:"STUDY",description:"わな猟免許の学習"},{id:"claire",name:"PROJECT CLAIRE",description:"AI秘書の構築"}],memos:[],memories:[]};
   let data = load(); let filter = "all"; let toastTimer;
-  function load(){try{const v=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(LEGACY_KEY));if(v&&Array.isArray(v.tasks)&&Array.isArray(v.projects)&&Array.isArray(v.memos)){return {...v,memories:Array.isArray(v.memories)?v.memories:[],memoryContextEnabled:v.memoryContextEnabled!==false,chatMessages:Array.isArray(v.chatMessages)?v.chatMessages:[]};}}catch(e){}return {...structuredClone(initial),memoryContextEnabled:true,chatMessages:[]};}
+  function load(){try{const v=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(LEGACY_KEY));if(v&&Array.isArray(v.tasks)&&Array.isArray(v.projects)&&Array.isArray(v.memos)){return {...v,memories:Array.isArray(v.memories)?v.memories:[],memoryContextEnabled:v.memoryContextEnabled===true,chatMessages:Array.isArray(v.chatMessages)?v.chatMessages:[]};}}catch(e){}return {...structuredClone(initial),memoryContextEnabled:false,chatMessages:[]};}
   function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function notify(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2300);}
