@@ -119,3 +119,10 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 
 - On touch devices, the task detail can be dismissed with a rightward swipe that begins within the leftmost 28 CSS pixels; a minimum 88-pixel horizontal movement and horizontal-dominance check prevent accidental closes while scrolling vertically.
 - On touch devices, a predominantly horizontal swipe of at least 72 CSS pixels navigates the main tab sequence (Overview, Tasks, Projects, Chat, Calendar, Memory): left advances one tab and right goes back one tab. Vertical scrolling, buttons, links, labels, form fields, and dialogs are excluded. The sequence does not wrap at either end.
+
+
+## Main-tab transition
+
+- Swiping selects the adjacent main tab after the gesture is released; the document/page itself does not translate with the finger.
+- The incoming view uses a subtle 360 ms directional ease-out settle (small horizontal offset, opacity, and brief blur), then returns to its resting position.
+- Reduced-motion preferences disable the transition. The tab order and gesture thresholds remain unchanged.
