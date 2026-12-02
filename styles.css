@@ -201,3 +201,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
   #detailContent .detail-two{grid-template-columns:minmax(0,1fr)}
   #detailContent input,#detailContent textarea,#detailContent select{box-sizing:border-box;max-width:100%;min-width:0}
 }
+
+
+/* Soft directional settling when a tab changes; the page itself never follows the finger. */
+.view.view-enter-forward{animation:claire-view-forward 360ms cubic-bezier(.22,1,.36,1) both}
+.view.view-enter-back{animation:claire-view-back 360ms cubic-bezier(.22,1,.36,1) both}
+@keyframes claire-view-forward{from{opacity:.72;transform:translate3d(14px,0,0);filter:blur(1px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes claire-view-back{from{opacity:.72;transform:translate3d(-14px,0,0);filter:blur(1px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.view.view-enter-forward,.view.view-enter-back{animation:none}}
