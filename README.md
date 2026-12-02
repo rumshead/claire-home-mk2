@@ -37,3 +37,5 @@ Google Calendar is not integrated yet. Todoist sync is read-only from Todoist in
 
 ## Development
 Static HTML/CSS/JavaScript. No build step required.
+
+- Task-specific Claire rooms: every task automatically receives a persistent color, separate chat history, and dedicated room memory; switching rooms restores the matching context.
