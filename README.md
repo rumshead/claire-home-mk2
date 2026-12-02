@@ -4,7 +4,9 @@ Personal command-center PWA prototype.
 
 ## Included
 - Responsive dark navy / champagne-gold dashboard
-- Task detail workspace: descriptions, due dates, priority, notes, step checklists, and automatic progress percentages
+- Task detail workspace: descriptions, due dates, priority, project assignment, next actions, notes, step checklists, and automatic progress percentages
+- Consistent completion state: finishing every step completes the task; reopening a task resets its unfinished steps
+- Task cards show project labels, importance, status, progress, and the next action at a glance
 - Project detail workspace: editable project goals, linked tasks, and completion progress
 - Local task management (add, complete, filter, delete)
 - Project list management
