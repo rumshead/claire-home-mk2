@@ -160,3 +160,11 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - XML is read incrementally from the selected local file; workout summaries are parsed in the browser and grouped by export date. Available activity, start time, duration, distance, active energy, and source are imported without sending health data to a server.
 - The browser retains the latest 30 daily snapshots; workout records are merged by date and de-duplicated by start time and activity type.
 - This is a manual export/import workflow, not live HealthKit sync. GPS GPX route rendering is not included. No native iOS app, paid service, database, or Cloudflare billing feature is introduced.
+
+
+## Apple Fitness workout handoff (implemented in source)
+
+- A Shortcut can pass up to five workout summaries to the PWA through the `#health-workout=` URL fragment. The PWA validates and parses the fragment locally, immediately removes it from the address bar/history, and does not send it to the Pages server or Worker.
+- Imported workouts merge by start time and activity type into the matching daily snapshot; repeated automation runs update rather than duplicate the same workout. Existing daily metrics and commute summaries are preserved when the handoff contains only a workout.
+- The recommended iPhone route uses the free Actions app's Find Workout action plus an Apple Watch Workout End personal automation. Availability of workout details and unattended automation depends on iOS permissions and the Actions app version.
+- The PWA remains a static website and does not access HealthKit directly. No paid Cloudflare service, billing, database, Strava API, or external health-data storage is introduced. The manual Apple Health XML import remains a fallback.
