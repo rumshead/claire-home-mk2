@@ -150,7 +150,7 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 
 - CLAIRE HOME does not use the Strava API or require a Strava subscription. It consumes only workout fields that the user's existing Apple Health synchronization and user-created iOS Shortcut can export.
 - The local JSON importer accepts up to 20 workout entries per daily snapshot, with bounded text fields and non-negative numeric distance, duration, and active-energy fields. Each snapshot remains in browser localStorage and is never sent to Workers AI or external services by the health feature.
-- The dashboard renders imported workout sessions separately from daily totals and commute summaries.
+- The dashboard renders imported workout sessions separately from daily totals and commute summaries. The Claire’s Topics dashboard combines workout sessions across imported health snapshots, sorts them newest-first by start time, and displays only the latest seven rows; older imported records remain stored locally.
 - Raw GPS coordinate tracks are deliberately not imported or stored by this extension. A text `routeSummary` may be displayed when the Shortcut provides one. Apple Health / Shortcuts availability of Strava workout fields must be verified on the user's iPhone; the PWA does not directly query HealthKit.
 
 
