@@ -19,7 +19,7 @@ Personal command-center PWA prototype.
 - Password-authenticated, short-lived Worker sessions for PWA-to-Worker requests
 - Todoist read-only snapshot sync into the PWA without deleting local-only data
 - AM 07:00 and PM 15:00 first-open refresh checkpoints for daily briefing data
-- Apple Health export.xml import for Apple Fitness workout history plus optional JSON daily health snapshots (local-only)
+- Apple Health export.xml import for Apple Fitness workout history plus optional JSON daily health snapshots (local-only); dashboard shows the seven most recent workouts across imported dates
 - In-app manual update check and reload control
 - Network-first service worker updates with offline fallback
 - PWA manifest and app icon
