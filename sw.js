@@ -11,7 +11,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(key => key.startsWith("claire-home-mk2-") && key !== CACHE).map(key => caches.delete(key)))
+      Promise.all(keys.filter(key => (key.startsWith("claire-home-mk2-") || key.startsWith("claire-home-life-")) && key !== CACHE).map(key => caches.delete(key)))
     )
   );
   self.clients.claim();
