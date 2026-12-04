@@ -231,3 +231,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 
 /* Keep task-room selection out of the life-first chat surface. */
 .chat-room-picker{display:none!important}
+
+/* Private life schedule and ToDo */
+.personal-list{display:grid;gap:8px}.personal-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff05}.personal-row>div{min-width:0}.personal-row time{display:block;color:var(--gold2);font-size:10px;margin-bottom:4px}.personal-row b{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere}.personal-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}.todo-row label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.todo-row input{width:18px;height:18px;accent-color:#d9b878;flex:0 0 auto}.todo-row.done b{text-decoration:line-through;color:var(--muted)}.personal-filter{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:20px;padding:7px 12px;font-size:10px}.personal-filter.active{background:#d9b8781a;color:var(--gold2);border-color:#d9b87866}
