@@ -16,7 +16,7 @@
     try{v=raw?JSON.parse(raw):null;}catch(e){}
     let loaded=v&&Array.isArray(v.tasks)&&Array.isArray(v.projects)&&Array.isArray(v.memos)?{...v}:structuredClone(initial);
     loaded={...loaded,memories:Array.isArray(loaded.memories)?loaded.memories:[],gourmetEntries:Array.isArray(loaded.gourmetEntries)?loaded.gourmetEntries:[],memoryContextEnabled:loaded.memoryContextEnabled===true,chatMessages:Array.isArray(loaded.chatMessages)?loaded.chatMessages:[],healthSnapshots:Array.isArray(loaded.healthSnapshots)?loaded.healthSnapshots:[],calendarEvents:Array.isArray(loaded.calendarEvents)?loaded.calendarEvents:[],calendarSync:loaded.calendarSync?{...loaded.calendarSync,connected:false}:null,briefingRuns:loaded.briefingRuns&&typeof loaded.briefingRuns==="object"?loaded.briefingRuns:{}};
-    const migrationKey="claire-home-life-edition-migration-v1",backupKey="claire-home-pre-life-edition-backup-v1";
+    const migrationKey="claire-home-life-edition-migration-v2",backupKey="claire-home-pre-life-edition-backup-v1";
     if(!localStorage.getItem(migrationKey)){
       if(raw&&!localStorage.getItem(backupKey)){try{localStorage.setItem(backupKey,raw);}catch(e){}}
       const oldProjects=loaded.projects.filter(p=>/himawari|ひまわり|ヒマワリ/i.test(String(p.name||"")+" "+String(p.description||"")));
