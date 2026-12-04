@@ -22,10 +22,12 @@
       const oldProjects=loaded.projects.filter(p=>/himawari|ひまわり|ヒマワリ/i.test(String(p.name||"")+" "+String(p.description||"")));
       const oldIds=new Set(oldProjects.map(p=>p.id));
       const isHimawari=s=>/himawari|ひまわり|ヒマワリ/i.test(String(s||""));
-      loaded.projects=loaded.projects.filter(p=>!oldIds.has(p.id)&&!isHimawari(p.name+" "+p.description));
-      loaded.tasks=loaded.tasks.filter(t=>!oldIds.has(t.projectId)&&!isHimawari([t.title,t.description,t.notes,t.roomMemory].join(" ")));
+      const circuloIds=new Set(loaded.projects.filter(p=>/círculo|circulo|シルクロ/i.test(String(p.name||""))).map(p=>p.id));
+      loaded.projects=loaded.projects.filter(p=>!oldIds.has(p.id)&&!isHimawari(p.name+" "+p.description)&&(p.source!=="todoist"||circuloIds.has(p.id)));
+      loaded.tasks=loaded.tasks.filter(t=>!oldIds.has(t.projectId)&&!isHimawari([t.title,t.description,t.notes,t.roomMemory].join(" "))&&(t.source!=="todoist"||circuloIds.has(t.projectId)));
       loaded.memos=loaded.memos.filter(m=>!isHimawari([m.title,m.body].join(" ")));
       loaded.memories=loaded.memories.filter(m=>!oldIds.has(m.projectId)&&!isHimawari([m.title,m.content].join(" ")));
+      loaded.calendarEvents=[];loaded.calendarSync=null;loaded.briefingRuns={};delete loaded.todoistSync;localStorage.removeItem("claire-google-calendar-client-v1");
       loaded.activeTaskId=null;
       try{localStorage.setItem(migrationKey,"done");}catch(e){}
     }
