@@ -14,7 +14,7 @@ A personal-space PWA for daily life, health, food discoveries, personal projects
 Work-oriented schedule, task, calendar, Todoist, and briefing screens are no longer part of the main navigation. Existing compatibility code and hidden legacy views remain in the source for safe migration; they are not presented as daily features.
 
 ## Data migration and preservation
-On the first launch of this Life Edition, the app makes a one-time local backup of the previous CLAIRE HOME data in browser localStorage under `claire-home-pre-life-edition-backup-v1`. It then removes Himawari-labelled project, task, memo, and memory records from the active workspace. Círculo records and all other personal project data are retained. The migration is local to the current browser and is not uploaded.
+On the first launch of this Life Edition, the app makes a one-time local backup of the previous CLAIRE HOME data in browser localStorage under `claire-home-pre-life-edition-backup-v2`. The local safety copy excludes Himawari-labelled records and retired calendar / non-Círculo Todoist data. The active workspace then removes Himawari records, calendar caches, briefing checkpoints, and non-Círculo Todoist records. Círculo records and other personal project data are retained. The migration is local to the current browser and is not uploaded.
 Gourmet Log entries and compressed photos are stored in the same local browser database. Use the app's JSON export regularly. Data does not automatically sync between devices.
 
 ## Privacy and free-tier policy
