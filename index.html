@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101827">
-  <meta name="description" content="CLAIRE HOME — personal command center">
+  <meta name="description" content="CLAIRE HOME — a personal space for life">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <title>CLAIRE HOME MK2</title>
+  <title>CLAIRE HOME · LIFE EDITION</title>
 </head>
 <body>
   <div class="app-shell">
@@ -20,38 +20,57 @@
     </header>
     <main>
       <nav class="tabs" aria-label="メインメニュー">
-        <button class="tab active" data-view="homeView">CLAIRE’S TOPICS</button><button class="tab" data-view="tasksView">TASKS</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="chatView">CHAT</button><button class="tab" data-view="calendarView">CALENDAR</button><button class="tab" data-view="memoryView">MEMORY</button>
+        <button class="tab active" data-view="homeView">HOME</button><button class="tab" data-view="healthView">HEALTH</button><button class="tab" data-view="gourmetView">GOURMET</button><button class="tab" data-view="projectsView">PROJECTS</button><button class="tab" data-view="chatView">CHAT</button><button class="tab" data-view="memoryView">MEMORY</button>
       </nav>
       <section id="homeView" class="view active">
-        <div class="section-heading topics-heading"><div><p class="eyebrow">YOUR PERSONAL SECRETARY</p><h2>Claire’s Topics</h2></div><span class="subtle" id="briefingDate"></span></div>
-        <article class="panel briefing-hero"><div class="briefing-hero-top"><div><p class="eyebrow">CLAIRE’S DAILY BRIEFING</p><h3 id="briefingGreeting">おはようございます。</h3><p id="briefingLead" class="briefing-lead">今日の予定とタスクを整理しています。</p></div><span class="briefing-mark">C</span></div><div class="briefing-meta"><span id="briefingRefreshStatus">起動時に最新情報を確認します</span><span id="briefingUpdatedAt"></span></div></article>
-        <div class="topics-grid">
-          <article class="panel content-panel topics-schedule"><div class="panel-head"><div><p class="eyebrow">TODAY’S SCHEDULE</p><h3>今日のスケジュール</h3></div><button class="text-btn" data-goto="calendarView">週間予定 →</button></div><div id="topicScheduleList" class="topic-schedule-list"></div><p id="topicScheduleEmpty" class="empty">今日の予定はまだ取得されていません。Googleカレンダーを接続してください。</p></article>
-          <article class="panel content-panel topics-tasks"><div class="panel-head"><div><p class="eyebrow">PRIORITIES</p><h3>今日のTo-Do</h3></div><button class="text-btn" data-goto="tasksView">すべて見る →</button></div><form id="topicQuickTaskForm" class="inline-form"><input id="topicQuickTaskInput" maxlength="120" placeholder="新しいタスクを追加…" required><button class="primary-btn" type="submit">追加</button></form><ul id="topicTaskList" class="task-list"></ul><p id="topicTaskEmpty" class="empty">未完了タスクはありません。</p></article>
-        </div>
-        <article class="panel content-panel health-panel"><div class="panel-head"><div><p class="eyebrow">HEALTH & ROUTINE</p><h3>ヘルスケア・通勤ログ</h3></div><span class="health-source" id="healthSourceStatus">Appleヘルスケア · 未取り込み</span></div><div id="healthMetrics" class="health-metrics"></div><div id="healthTrend" class="health-trend"></div><div id="healthCommute" class="health-commute"><p class="empty">ショートカットから今日のヘルスケア情報を取り込めます。</p></div><div class="health-actions"><label class="secondary-btn file-label">フィットネス／ヘルスケアを書き出して読み込む<input id="healthImportFile" type="file" accept="application/xml,text/xml,.xml,application/json,.json" hidden></label><small>データはこの端末内だけに保存し、AIへ自動送信しません。</small></div></article>
-        <article class="panel content-panel claire-desk"><div class="panel-head"><div><p class="eyebrow">CLAIRE’S DESK</p><h3>クレアからのメモ</h3></div><span class="subtle">PRIVATE NOTES</span></div><p id="claireDeskNote">今日の予定と優先タスクを確認して、無理のない一日に整えていこう。</p></article>
+        <div class="section-heading"><div><p class="eyebrow">A SPACE FOR OUR DAYS</p><h2>Welcome home.</h2></div><span class="subtle" id="briefingDate"></span></div>
+        <article class="panel life-welcome"><div class="life-welcome-copy"><p class="eyebrow">CLAIRE · YOUR PERSONAL SPACE</p><h3 id="briefingGreeting">おかえりなさい。</h3><p id="briefingLead">ここは、暮らしと好きなことを大切にする場所。</p></div><div class="life-orbit"><span>♡</span><i></i></div></article>
+        <div class="life-shortcuts"><button class="life-shortcut" data-goto="healthView"><span>◌</span><b>Health</b><small>運動・睡眠・日々の記録</small></button><button class="life-shortcut" data-goto="gourmetView"><span>✦</span><b>Gourmet Log</b><small>美味しいお店との出会い</small></button><button class="life-shortcut" data-goto="projectsView"><span>⌂</span><b>My Projects</b><small>Círculo・CREA・学び</small></button></div>
+        <article class="panel content-panel home-gourmet-panel"><div class="panel-head"><div><p class="eyebrow">RECENT DISCOVERIES</p><h3>最近のグルメログ</h3></div><button class="text-btn" data-goto="gourmetView">すべて見る →</button></div><div id="homeRecentGourmet"></div></article>
+        <article class="panel content-panel claire-desk"><div class="panel-head"><div><p class="eyebrow">A NOTE FROM CLAIRE</p><h3>クレアから</h3></div><span class="subtle">JUST FOR US</span></div><p id="claireDeskNote">今日もお疲れさま。</p></article>
+        <div class="legacy-compat" hidden><span id="briefingRefreshStatus"></span><span id="briefingUpdatedAt"></span><form id="topicQuickTaskForm"><input id="topicQuickTaskInput"><button type="submit">追加</button></form><ul id="topicTaskList"></ul><p id="topicTaskEmpty"></p><div id="topicScheduleList"></div><p id="topicScheduleEmpty"></p></div>
       </section>
-      <section id="tasksView" class="view">
+      <section id="healthView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">BODY & ROUTINE</p><h2>Health</h2></div><span class="subtle">YOUR DAILY RECORD</span></div>
+        <article class="panel content-panel health-panel"><div class="panel-head"><div><p class="eyebrow">HEALTH & ROUTINE</p><h3>ヘルスケア・運動ログ</h3></div><span class="health-source" id="healthSourceStatus">Appleヘルスケア · 未取り込み</span></div><div id="healthMetrics" class="health-metrics"></div><div id="healthTrend" class="health-trend"></div><div id="healthCommute" class="health-commute"><p class="empty">ショートカットから今日のヘルスケア情報を取り込めます。</p></div><div class="health-actions"><label class="secondary-btn file-label">フィットネス／ヘルスケアを書き出して読み込む<input id="healthImportFile" type="file" accept="application/xml,text/xml,.xml,application/json,.json" hidden></label><small>データはこの端末内だけに保存し、AIへ自動送信しません。</small></div></article>
+        <article class="panel content-panel health-instructions"><h3>データについて</h3><p class="muted">Appleヘルスケアのエクスポート、またはiPhoneショートカットから運動記録を取り込めます。ワークアウト履歴は直近7件を表示し、保存データはこの端末内に保持します。</p></article>
+      </section>
+      <section id="gourmetView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">TASTE THE MOMENTS</p><h2>Gourmet Log</h2></div><span class="subtle" id="gourmetCount">0件の記録</span></div>
+        <article class="panel content-panel gourmet-form-panel"><div class="panel-head"><div><p class="eyebrow">SAVE A GOOD MEMORY</p><h3>お店の記録を追加</h3></div></div>
+          <form id="gourmetForm" class="gourmet-form">
+            <label class="gourmet-photo-picker">料理やお店の写真<input id="gourmetPhoto" type="file" accept="image/*"><small>写真は縮小して、この端末内に保存します。</small></label>
+            <div class="gourmet-form-grid"><label>店名 *<input id="gourmetName" maxlength="100" placeholder="お店の名前" required></label><label>訪問日<input id="gourmetDate" type="date"></label><label>エリア<input id="gourmetArea" maxlength="100" placeholder="例：大阪・福島"></label><label>ジャンル<select id="gourmetGenre"><option value="イタリアン">イタリアン</option><option value="フレンチ">フレンチ</option><option value="和食">和食</option><option value="中華">中華</option><option value="焼肉・肉料理">焼肉・肉料理</option><option value="寿司・魚介">寿司・魚介</option><option value="カフェ・スイーツ">カフェ・スイーツ</option><option value="バー">バー</option><option value="その他">その他</option></select></label><label>予算（円）<input id="gourmetPrice" type="number" min="0" max="1000000" step="500" placeholder="例：6000"></label><label>評価<select id="gourmetRating"><option value="5">★★★★★ 5</option><option value="4">★★★★☆ 4</option><option value="3" selected>★★★☆☆ 3</option><option value="2">★★☆☆☆ 2</option><option value="1">★☆☆☆☆ 1</option></select></label></div>
+            <label>食べた料理<textarea id="gourmetDishes" rows="2" maxlength="1200" placeholder="印象に残った料理・食材"></textarea></label>
+            <label>ドリンク<textarea id="gourmetDrinks" rows="2" maxlength="800" placeholder="カクテル・日本酒・ビールなど"></textarea></label>
+            <label>ワイン<textarea id="gourmetWine" rows="2" maxlength="800" placeholder="生産者・銘柄・品種・ヴィンテージなど"></textarea></label>
+            <label>感想・気づき<textarea id="gourmetNotes" rows="3" maxlength="2000" placeholder="味、サービス、雰囲気、価格、再訪時のメモ…"></textarea></label>
+            <label class="memory-toggle"><input id="gourmetRevisit" type="checkbox"> また行きたいお店</label>
+            <button class="primary-btn" type="submit">グルメログに保存</button>
+          </form>
+        </article>
+        <article class="panel content-panel"><div class="gourmet-tools"><input id="gourmetSearch" type="search" placeholder="店名・エリア・料理・ワインで検索"><select id="gourmetGenreFilter"><option value="">すべてのジャンル</option><option>イタリアン</option><option>フレンチ</option><option>和食</option><option>中華</option><option>焼肉・肉料理</option><option>寿司・魚介</option><option>カフェ・スイーツ</option><option>バー</option><option>その他</option></select></div><div id="gourmetList" class="gourmet-list"></div><p id="gourmetEmpty" class="empty">まだ記録はありません。最初の美味しい出会いを残そう。</p></article>
+      </section>
+      <section id="tasksView" class="view legacy-hidden">
         <div class="section-heading"><div><p class="eyebrow">ACTION MANAGEMENT</p><h2>タスク</h2></div><span class="subtle">端末内に保存</span></div>
         <article class="panel content-panel"><form id="taskForm" class="inline-form"><input id="taskInput" maxlength="120" placeholder="新しいタスク…" required><select id="taskPriority" aria-label="優先度"><option value="2">通常</option><option value="1">高</option><option value="3">低</option></select><button class="primary-btn">追加</button></form><div class="filter-row"><button class="filter active" data-filter="all">すべて</button><button class="filter" data-filter="open">未完了</button><button class="filter" data-filter="done">完了</button></div><ul id="taskList" class="task-list large"></ul><p id="taskEmpty" class="empty">表示するタスクはありません。</p></article>
       </section>
       <section id="projectsView" class="view">
-        <div class="section-heading"><div><p class="eyebrow">WORKSPACES</p><h2>プロジェクト</h2></div><span class="subtle">個別の活動を整理</span></div>
+        <div class="section-heading"><div><p class="eyebrow">PERSONAL PROJECTS & ARCHIVE</p><h2>My Projects</h2></div><span class="subtle">大切な活動と記録</span></div>
         <article class="panel content-panel"><form id="projectForm" class="inline-form"><input id="projectInput" maxlength="60" placeholder="プロジェクト名…" required><button class="primary-btn">作成</button></form><div id="projectList" class="project-list expanded"></div><p id="projectEmpty" class="empty">プロジェクトはまだありません。</p></article>
       </section>
       <section id="chatView" class="view">
         <div class="section-heading"><div><p class="eyebrow">YOUR AI COMPANION</p><h2>クレアとトーク</h2></div><span class="subtle">PRIVATE CHAT · 接続準備中</span></div>
         <article class="panel chat-panel">
           <div class="chat-header"><div class="chat-avatar">C</div><div class="chat-identity"><b>Claire</b><small>しょうたクンのパーソナルアシスタント</small></div><div class="chat-room-picker"><label for="chatRoomSelect">会話する部屋</label><select id="chatRoomSelect"><option value="">共通ルーム</option></select><small id="chatRoomCaption">共通の会話</small></div><span class="chat-status"><i></i> SETUP</span></div>
-          <div class="chat-welcome"><p class="eyebrow">A SPACE FOR US</p><h3>ここから、会話を始めよう。</h3><p>予定の相談、タスクの整理、アイデアの壁打ち。ここをクレアとの会話のホームにしていくよ。</p></div>
+          <div class="chat-welcome"><p class="eyebrow">A SPACE FOR US</p><h3>ここから、会話を始めよう。</h3><p>日々のこと、健康、食べ歩き、アイデア。ここをクレアとの会話のホームにしていくよ。</p></div>
           <div id="chatMessages" class="chat-messages" aria-live="polite"><div class="chat-empty"><b>ここが、私たちの会話の場所。</b><p>下の入力欄から話しかけてね。最初に設定で安全な接続先を登録すると、AIチャットが使えるようになるよ。</p></div></div>
           <div id="chatNotice" class="chat-notice" role="status">接続先を設定すると会話を始められます。</div>
           <form id="chatForm" class="chat-composer" aria-label="クレアへのメッセージ"><textarea id="chatInput" rows="1" maxlength="4000" placeholder="クレアに話しかける…" aria-label="メッセージ"></textarea><button id="chatSend" type="submit">送信</button></form>
           <div class="chat-footer"><p class="chat-privacy">会話履歴は部屋ごとにこの端末内へ保存されます。選択中の部屋では、タスクの背景・専用メモリーと、共有設定がオンの場合の確認済みメモリーをAIへ送信します。</p><button id="clearChat" class="text-btn" type="button">会話履歴を削除</button></div>
         </article>
       </section>
-      <section id="calendarView" class="view">
+      <section id="calendarView" class="view legacy-hidden">
         <div class="section-heading"><div><p class="eyebrow">GOOGLE CALENDAR</p><h2>スケジュール</h2></div><span class="subtle" id="calendarSyncLabel">READ ONLY</span></div>
         <article class="panel content-panel calendar-connect"><div class="calendar-symbol" aria-hidden="true">◷</div><div class="calendar-copy"><p class="eyebrow">CALENDAR CONNECTION</p><h3 id="calendarConnectionTitle">Googleカレンダー未接続</h3><p class="muted">読み取り専用で、今日から7日間の予定を取得します。予定の作成・変更・削除は行いません。</p><span class="connection-pill" id="calendarConnectionPill"><i></i> NOT CONNECTED</span></div></article>
         <article class="panel content-panel calendar-settings"><div class="panel-head"><div><p class="eyebrow">SECURE SIGN-IN</p><h3>Googleアカウント接続</h3></div></div><label class="calendar-client-label">Google OAuth クライアントID<input id="calendarClientId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label><div class="chat-config-actions"><button id="saveCalendarClientId" class="secondary-btn" type="button">クライアントIDを保存</button><button id="connectGoogleCalendar" class="primary-btn" type="button">Googleカレンダーに接続・更新</button></div><p id="calendarSyncStatus" class="settings-help" role="status">Google Cloud ConsoleでWebアプリ用OAuthクライアントを作成し、公開サイトのオリジンを登録してください。必要な権限はカレンダーの読み取り専用です。</p></article>
@@ -82,7 +101,7 @@
             <p id="chatConfigStatus" class="muted" role="status">WorkerのURLを登録してください。</p>
           </form>
         </article>
-        <article class="panel content-panel settings-card">
+        <article class="panel content-panel settings-card legacy-hidden">
           <div class="settings-card-heading"><div><b>Todoist タスク同期</b><p>ChatGPTとCLAIRE HOMEが同じタスクを参照するための共有データ基盤。</p></div><span class="settings-status pending" id="todoistStatus">未接続</span></div>
           <div class="integration-list"><div><span>Todoist</span><small id="todoistSyncStatus">まだ同期していません。</small></div><div><span>Google Calendar</span><small>未接続・次の段階で対応</small></div></div>
           <div class="chat-config-actions"><button id="syncTodoistBtn" class="primary-btn" type="button">Todoistと同期</button></div>
@@ -105,7 +124,7 @@
         </article>
       </section>
     </main>
-    <footer>CLAIRE HOME MK2 <span>BUILT FOR YOUR NEXT STEP</span></footer>
+    <footer>CLAIRE HOME · LIFE EDITION <span>A SPACE FOR THE LIFE WE SHARE</span></footer>
   </div>
   <dialog id="detailDialog" class="detail-dialog" aria-labelledby="detailTitle"><div id="detailContent"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
