@@ -60,3 +60,38 @@ Keep the account on Workers Free. Do not enable billing or paid add-ons.
 - `GET /todoist/snapshot` — authenticated, read-only Todoist projects/tasks snapshot.
 
 The Worker does not store conversation history. The PWA keeps chat history locally and sends the recent conversation only when the user sends a message.
+
+
+## Private knowledge database (D1)
+
+The authenticated Worker now includes a private knowledge API backed by Cloudflare D1. It is designed for the Workers Free plan and does not store personal data in this public GitHub repository.
+
+### Current implementation status
+
+- Worker routes are implemented: `GET /knowledge/health`, `GET /knowledge/items`, `POST /knowledge/items`, and `DELETE /knowledge/items/:id`.
+- SQL schema is in `worker/migrations/0001_knowledge_store.sql`.
+- D1 has **not** been provisioned or bound yet. Until the database is created, the API returns `D1_NOT_CONFIGURED` and does not write anywhere.
+- The existing PWA still keeps its current local data. No automatic migration or upload occurs until an explicit authenticated sync flow is added and tested.
+
+### Create and connect D1 (manual Cloudflare step)
+
+1. In Cloudflare Dashboard, open **Workers & Pages → D1 SQL Database → Create database**.
+2. Name it `claire-home-memory`. Keep the account on **Workers Free**; do not enable billing or upgrade.
+3. Open the new database's SQL console and run the complete contents of `worker/migrations/0001_knowledge_store.sql`.
+4. Open **Workers & Pages → claire-home-mk2 → Settings → Bindings → Add → D1 database**.
+5. Set variable name `DB`, select `claire-home-memory`, and save/deploy the Worker.
+6. In `worker/wrangler.toml`, the matching binding template is documented in comments. If deploying with Wrangler, uncomment it and replace the database ID from the dashboard.
+7. Test the authenticated endpoint `GET /knowledge/health`. It should return `connected: true`.
+
+Do not send the database ID, app passphrase, signing key, or any personal records in chat. The database ID is configuration, not a password, but it should still remain out of public commits where practical.
+
+### Data model
+
+- `knowledge_items`: profile memories, projects, decisions, ideas, notes, and references. Includes project association, importance, confirmation state, status, timestamps, and version.
+- `knowledge_revisions`: a snapshot of the previous version before edits or archive operations.
+- Deletes are soft-archives; history is retained.
+- All API routes require the existing signed Worker session. The database is never queried directly from browser JavaScript.
+
+### Free-plan guardrails
+
+Cloudflare's current D1 Free allowance lists 5 million rows read/day, 100,000 rows written/day, 5 GB total account storage, and 500 MB maximum per database. When a Free limit is reached, D1 queries stop until the limit resets; the app must wait rather than upgrade or enable billing. Check the Cloudflare dashboard for current usage before large imports.
