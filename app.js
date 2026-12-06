@@ -181,7 +181,7 @@
   detailDialog.addEventListener("click",e=>{const d=e.target.closest("[data-delete-step]");if(d){const t=data.tasks.find(x=>x.id===d.dataset.deleteStep);if(t){t.steps.splice(Number(d.dataset.stepIndex),1);t.done=t.steps.length>0&&t.steps.every(s=>s.done);t.updatedAt=new Date().toISOString();save();openTask(t.id);}}const done=e.target.closest("[data-toggle-detail]");if(done){const t=data.tasks.find(x=>x.id===done.dataset.toggleDetail);if(t){t.done=!t.done;if(t.steps?.length)t.steps.forEach(s=>s.done=t.done);if(t.done)t.progress=100;else if(!t.steps?.length)t.progress=Math.min(Number(t.progress)||0,95);t.updatedAt=new Date().toISOString();save();openTask(t.id);}}});
   // Allow horizontal swipes to move through the main tab sequence on touch devices.
   const mainContent=document.querySelector("main");
-  const swipeViewOrder=["homeView","scheduleView","todoView","healthView","gourmetView","projectsView","chatView","memoryView"];
+  const swipeViewOrder=["homeView","scheduleView","todoView","healthView","gourmetView","projectsView","memoryView"];
   let tabSwipe=null;
   if(mainContent){
     mainContent.addEventListener("pointerdown",e=>{
@@ -202,7 +202,6 @@
     mainContent.addEventListener("pointercancel",()=>{tabSwipe=null;},{passive:true});
   }
   document.addEventListener("click",e=>{
-    const taskChatOpen=e.target.closest("[data-open-task-chat]");if(taskChatOpen){selectRoom(taskChatOpen.dataset.openTaskChat);showView("chatView");return;}
     const taskOpen=e.target.closest("[data-open-task]");if(taskOpen){openTask(taskOpen.dataset.openTask);return;}
     const projectOpen=e.target.closest("[data-open-project]");if(projectOpen){openProject(projectOpen.dataset.openProject);return;}
     const toggle=e.target.closest("[data-toggle]");if(toggle){const t=data.tasks.find(x=>x.id===toggle.dataset.toggle);if(t){t.done=toggle.checked;if(t.steps?.length)t.steps.forEach(s=>s.done=t.done);if(t.done)t.progress=100;else if(!t.steps?.length)t.progress=Math.min(Number(t.progress)||0,95);t.updatedAt=new Date().toISOString();save();notify(t.done?"タスク完了！":"未完了に戻したよ");}return;}
@@ -214,7 +213,7 @@
     const go=e.target.closest("[data-goto]");if(go)showView(go.dataset.goto);
     const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;render();}
   });
-  function showView(id){const current=document.querySelector(".view.active");const fromIndex=current?swipeViewOrder.indexOf(current.id):-1;const toIndex=swipeViewOrder.indexOf(id);const direction=fromIndex>=0&&toIndex>=0&&fromIndex!==toIndex?(toIndex>fromIndex?"forward":"back"):null;document.querySelectorAll(".view").forEach(v=>{v.classList.toggle("active",v.id===id);v.classList.remove("view-enter-forward","view-enter-back");});const target=$(id);if(target&&direction){target.classList.add(direction==="forward"?"view-enter-forward":"view-enter-back");target.addEventListener("animationend",()=>target.classList.remove("view-enter-forward","view-enter-back"),{once:true});}document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));if(id==="chatView")renderChat();window.scrollTo({top:0,behavior:"smooth"});}
+  function showView(id){const current=document.querySelector(".view.active");const fromIndex=current?swipeViewOrder.indexOf(current.id):-1;const toIndex=swipeViewOrder.indexOf(id);const direction=fromIndex>=0&&toIndex>=0&&fromIndex!==toIndex?(toIndex>fromIndex?"forward":"back"):null;document.querySelectorAll(".view").forEach(v=>{v.classList.toggle("active",v.id===id);v.classList.remove("view-enter-forward","view-enter-back");});const target=$(id);if(target&&direction){target.classList.add(direction==="forward"?"view-enter-forward":"view-enter-back");target.addEventListener("animationend",()=>target.classList.remove("view-enter-forward","view-enter-back"),{once:true});}document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"});}
   let updateReloadRequested = false;
   async function checkForAppUpdate(){
     const button=$("updateAppBtn");
