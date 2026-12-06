@@ -205,6 +205,7 @@ export default {
           if (type && !allowedTypes.includes(type)) return json({ error: "Invalid knowledge type" }, 400);
           const updatedAfter = url.searchParams.get("updatedAfter");
           const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 250));
+          const offset = Math.max(0, Math.min(100000, Number(url.searchParams.get("offset")) || 0));
           let query = "SELECT id,type,category,title,content,project_id,importance,source,confirmed,status,created_at,updated_at FROM knowledge_items";
           const conditions = [];
           const bindings = [];
@@ -214,7 +215,7 @@ export default {
           query += " WHERE " + conditions.join(" AND ") + " ORDER BY importance DESC, updated_at DESC LIMIT ?";
           bindings.push(limit);
           const result = await env.DB.prepare(query).bind(...bindings).all();
-          return json({ items: (result.results || []).map(toRecord), fetchedAt: now, hasMore: (result.results || []).length === limit }, 200);
+          return json({ items: (result.results || []).map(toRecord), fetchedAt: now, hasMore: (result.results || []).length === limit, nextOffset: (result.results || []).length === limit ? offset + (result.results || []).length : null }, 200);
         } catch {
           return json({ error: "知識データを読み込めませんでした。データベース設定を確認してください。" }, 503);
         }
