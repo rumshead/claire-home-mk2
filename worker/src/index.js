@@ -212,8 +212,8 @@ export default {
           if (type && allowedTypes.includes(type)) { conditions.push("type = ?"); bindings.push(type); }
           if (updatedAfter && /^\\d{4}-\\d{2}-\\d{2}T/.test(updatedAfter)) { conditions.push("updated_at > ?"); bindings.push(updatedAfter); }
           conditions.push("status = 'active'");
-          query += " WHERE " + conditions.join(" AND ") + " ORDER BY importance DESC, updated_at DESC LIMIT ?";
-          bindings.push(limit);
+          query += " WHERE " + conditions.join(" AND ") + " ORDER BY importance DESC, updated_at DESC LIMIT ? OFFSET ?";
+          bindings.push(limit, offset);
           const result = await env.DB.prepare(query).bind(...bindings).all();
           return json({ items: (result.results || []).map(toRecord), fetchedAt: now, hasMore: (result.results || []).length === limit, nextOffset: (result.results || []).length === limit ? offset + (result.results || []).length : null }, 200);
         } catch {
