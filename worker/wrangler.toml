@@ -8,9 +8,8 @@ AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 [ai]
 binding = "AI"
 
-# Private knowledge database binding.
-# After creating the D1 database in Cloudflare, uncomment and replace the ID below.
-# Do not add personal records or secrets to this file or the public repository.
+# D1 database binding. The database ID identifies the database; it is not an access credential.
+# Never store personal records, passwords, API tokens, or other secrets in this public repository.
 [[d1_databases]]
 binding = "DB"
 database_name = "claire-home-memory"
