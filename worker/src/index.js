@@ -234,7 +234,7 @@ export default {
           return json({ error: "知識データを読み込めませんでした。データベース設定を確認してください。" }, 503);
         }
       }
-      const itemMatch = url.pathname.match(/^\\/knowledge\\/items\\/([A-Za-z0-9_-]{1,80})$/);
+      const itemMatch = url.pathname.match(new RegExp("^/knowledge/items/([A-Za-z0-9_-]{1,80})$"));
       if (itemMatch && request.method === "DELETE") {
         const id = itemMatch[1];
         try {
