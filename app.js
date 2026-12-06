@@ -346,35 +346,58 @@
     const endpoint=getKnowledgeConfig().endpoint,button=$("knowledgeSync");
     if(!endpoint){setKnowledgeStatus("先にWorker URLを保存してください。");return;}
     if(!getAuthToken()){setKnowledgeStatus("先に専用パスフレーズでログインしてください。");return;}
-    button.disabled=true;button.textContent="同期中…";setKnowledgeStatus("非公開データベースへ安全に接続しています。",true);
+    button.disabled=true;button.textContent="内容を確認中…";
     try{
+      // Read-only preflight: do not upload, archive, or change local records before confirmation.
       const healthResponse=await fetch(endpoint+"/knowledge/health",{headers:authHeaders(),credentials:"omit"});
       const health=await healthResponse.json().catch(()=>({}));
       if(healthResponse.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。再ログインしてください。");}
       if(!healthResponse.ok)throw new Error(health.error||"D1が未設定です (HTTP "+healthResponse.status+")");
+      const listResponse=await fetch(endpoint+"/knowledge/items?type=memory&limit=500",{headers:authHeaders(),credentials:"omit"});
+      const list=await listResponse.json().catch(()=>({}));
+      if(!listResponse.ok)throw new Error(list.error||"記憶を取得できませんでした。");
+      const remoteItems=Array.isArray(list.items)?list.items:[];
+      const localItems=Array.isArray(data.memories)?data.memories:[];
+      const remoteMap=new Map(remoteItems.map(item=>[item.id,item]));
       const pendingDeletes=Array.isArray(data.deletedMemoryIds)?data.deletedMemoryIds.slice():[];
+      let newUploads=0,localUpdates=0,remoteDownloads=0,remoteNewer=0;
+      for(const local of localItems){
+        const remote=remoteMap.get(local.id);
+        if(!remote)newUploads++;
+        else{
+          const localDate=Date.parse(local.updatedAt||local.createdAt||0)||0;
+          const remoteDate=Date.parse(remote.updatedAt||0)||0;
+          if(localDate>remoteDate)localUpdates++;
+          else if(remoteDate>localDate)remoteNewer++;
+          remoteMap.delete(local.id);
+        }
+      }
+      remoteDownloads=remoteMap.size;
+      const preview="同期内容の確認\n\n端末内の記憶："+localItems.length+"件\nクラウド内の記憶："+remoteItems.length+"件\n新規送信："+newUploads+"件\n端末側の更新を送信："+localUpdates+"件\nクラウドから受信："+remoteDownloads+"件\nクラウド側の新しい内容を採用："+remoteNewer+"件\n削除待ち（クラウドでアーカイブ）："+pendingDeletes.length+"件\n\nこの内容で同期を実行しますか？";
+      setKnowledgeStatus("同期前確認：端末 "+localItems.length+" 件・クラウド "+remoteItems.length+" 件。確認待ちです。",true);
+      if(!window.confirm(preview)){
+        setKnowledgeStatus("同期をキャンセルしました。端末・クラウドの記憶は変更していません。",true);
+        return;
+      }
+      button.textContent="同期中…";
+      // Apply queued archives only after explicit confirmation.
       for(const id of pendingDeletes){
         const response=await fetch(endpoint+"/knowledge/items/"+encodeURIComponent(id),{method:"DELETE",credentials:"omit",headers:authHeaders()});
         if(response.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。");}
         if(response.status!==404&&!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"削除の同期に失敗しました。");}
         data.deletedMemoryIds=data.deletedMemoryIds.filter(value=>value!==id);
       }
-      const listResponse=await fetch(endpoint+"/knowledge/items?type=memory&limit=500",{headers:authHeaders(),credentials:"omit"});
-      const list=await listResponse.json().catch(()=>({}));
-      if(!listResponse.ok)throw new Error(list.error||"記憶を取得できませんでした。");
-      const remoteItems=Array.isArray(list.items)?list.items:[];
-      const remoteMap=new Map(remoteItems.map(item=>[item.id,item]));
-      const localItems=Array.isArray(data.memories)?data.memories:[];
+      const currentRemoteMap=new Map(remoteItems.map(item=>[item.id,item]));
       let uploaded=0,downloaded=0,keptRemote=0;
       for(const local of localItems){
-        const localDate=Date.parse(local.updatedAt||local.createdAt||0)||0;
-        const remote=remoteMap.get(local.id);
+        const remote=currentRemoteMap.get(local.id);
         if(!remote){
           const response=await fetch(endpoint+"/knowledge/items",{method:"POST",credentials:"omit",headers:authHeaders({"Content-Type":"text/plain;charset=UTF-8"}),body:JSON.stringify({...local,type:"memory",updatedAt:local.updatedAt||new Date().toISOString()})});
           const result=await response.json().catch(()=>({}));
           if(!response.ok)throw new Error(result.error||"記憶をアップロードできませんでした。");
           uploaded++;
         }else{
+          const localDate=Date.parse(local.updatedAt||local.createdAt||0)||0;
           const remoteDate=Date.parse(remote.updatedAt||0)||0;
           if(localDate>remoteDate){
             const response=await fetch(endpoint+"/knowledge/items",{method:"POST",credentials:"omit",headers:authHeaders({"Content-Type":"text/plain;charset=UTF-8"}),body:JSON.stringify({...local,type:"memory"})});
@@ -385,10 +408,10 @@
             Object.assign(local,{category:remote.category,title:remote.title,content:remote.content,projectId:remote.projectId||null,importance:remote.importance,source:remote.source,confirmed:remote.confirmed,updatedAt:remote.updatedAt});
             keptRemote++;
           }
-          remoteMap.delete(local.id);
+          currentRemoteMap.delete(local.id);
         }
       }
-      for(const remote of remoteMap.values()){
+      for(const remote of currentRemoteMap.values()){
         data.memories.push({id:remote.id,category:remote.category,title:remote.title,content:remote.content,projectId:remote.projectId||null,importance:remote.importance,source:remote.source,confirmed:remote.confirmed,updatedAt:remote.updatedAt});
         downloaded++;
       }
