@@ -1,4 +1,7 @@
-# CLAIRE HOME — Free chat setup
+# CLAIRE HOME — Legacy chat API setup
+
+> **Retired from the Life Edition UI (2026-12-06):** The instructions below describe a previous chat interface and are retained only for historical reference. Do not follow the chat-tab setup steps for the current app. Current Worker use is limited to explicit authenticated private-memory sync. Keep Cloudflare on the Free plan.
+
 
 CLAIRE HOME chat uses Cloudflare Workers AI. It does not use the OpenAI API and requires no paid provider API key.
 
