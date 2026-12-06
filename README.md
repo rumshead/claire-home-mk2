@@ -20,7 +20,7 @@ Gourmet Log entries and compressed photos are stored in the same local browser d
 - No analytics or third-party tracking.
 - Health and Gourmet Log data remain local to the device.
 - No paid Cloudflare features, billing changes, or paid AI fallback are introduced. A private Cloudflare D1 knowledge store and manual memory sync UI are prepared for the Free plan; the live database is not active until the owner provisions it, applies the migration, and binds it to the Worker.
-- The visible app does not expose a chat interface. The Worker retains legacy chat routes, while the Memory view uses its authenticated connection for private knowledge sync.
+- The visible app has no chat tab, chat screen, chat composer, or chat-based memory suggestion UI. Legacy chat markup and transcript data are retained only in hidden compatibility storage; they are not presented or sent to AI. The Worker retains legacy chat routes for compatibility, while the Memory view uses its authenticated connection only for explicit private knowledge sync.
 
 ## Deploy
 The GitHub Pages workflow deploys the static PWA from the repository root. After the commit is published, open the Pages URL on iPhone and refresh the installed PWA. If the old screen remains, use the in-app update control or close and reopen the PWA.
