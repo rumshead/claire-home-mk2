@@ -239,3 +239,18 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 /* CLAIRE HOME is a life-management space; remove all chat surfaces. */
 .tabs .tab[data-view="chatView"],#chatView,.task-mini-chat,.memory-suggestion-section,#authForm,#chatConfigForm{display:none!important}
 .settings-card:has(#authForm),.settings-card:has(#chatConfigForm){display:none!important}
+
+
+/* Private cloud knowledge store */
+.knowledge-cloud{border-color:#d9b87855;background:linear-gradient(145deg,#18283d,#101a2a)}
+.knowledge-cloud .panel-head{align-items:center}
+.knowledge-label{display:grid;gap:7px;color:var(--gold2);font-size:10px;margin:12px 0}
+.knowledge-label input{width:100%;min-width:0;background:#0c1625;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit;font-size:12px}
+.knowledge-label input:focus{outline:none;border-color:var(--gold)}
+.knowledge-auth-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.knowledge-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.knowledge-sync-row{margin-top:8px;padding-top:14px;border-top:1px solid #ffffff12}
+.knowledge-footnote{font-size:9px;line-height:1.7;color:var(--muted);margin:13px 0 0}
+.connection-pill.connected{border-color:#5c9a78;color:#a8d8b8}
+@media(max-width:600px){.knowledge-auth-row{grid-template-columns:1fr}.knowledge-actions .primary-btn,.knowledge-actions .secondary-btn{flex:1}.knowledge-sync-row{align-items:flex-start}.knowledge-sync-row .settings-help{width:100%;margin:0}}
+#memoryContextEnabled{display:none!important}
