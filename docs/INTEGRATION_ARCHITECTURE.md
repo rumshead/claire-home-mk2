@@ -1,10 +1,12 @@
 # CLAIRE HOME — Integration Architecture
 
-Updated: 2026-12-02
+Updated: 2026-12-06
+
+> **Current status:** The PWA is hosted on GitHub Pages and uses an authenticated Cloudflare Worker with a D1 binding for explicit memory sync. Other workspace data remains local to the browser. The architecture notes below include historical proposals; do not treat old phase descriptions as proof that an integration is currently active.
 
 ## Current baseline
 
-CLAIRE HOME MK2 is a static PWA hosted on GitHub Pages. Tasks, projects, and memos are stored in the current browser's localStorage. The app has no server, authentication, cloud database, or external-service credentials.
+CLAIRE HOME MK2 is a static PWA hosted on GitHub Pages. Tasks, projects, memos, health records, Gourmet Log entries, and locally curated memories are stored in the current browser's localStorage. The Cloudflare Worker issues short-lived password-authenticated sessions and provides the private D1 knowledge API. Only structured memories are manually synchronized to D1 after a read-only preview and explicit confirmation. No visible chat UI or background synchronization is active.
 
 ## Non-negotiable security rules
 
