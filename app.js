@@ -3,7 +3,7 @@
   const LEGACY_KEY = "claire-home-mk2-v02";
   const $ = (id) => document.getElementById(id);
   const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
-  const initial = {tasks:[],projects:[{id:"circulo",name:"Círculo",description:"再開に向けた事業アーカイブ・運営指標"},{id:"crea",name:"PROJECT CREA",description:"TF-100 / ルアー開発"},{id:"study",name:"STUDY",description:"わな猟免許の学習"},{id:"claire",name:"PROJECT CLAIRE",description:"AI秘書の構築"}],memos:[],memories:[],gourmetEntries:[],personalEvents:[],personalTodos:[]};
+  const initial = {tasks:[],projects:[{id:"circulo",name:"Círculo",description:"再開に向けた事業アーカイブ・運営指標"},{id:"crea",name:"PROJECT CREA",description:"TF-100 / ルアー開発"},{id:"study",name:"STUDY",description:"わな猟免許の学習"},{id:"claire",name:"PROJECT CLAIRE",description:"AI秘書の構築"}],memos:[],memories:[],gourmetEntries:[],personalEvents:[],personalTodos:[],deletedMemoryIds:[]};
   const ROOM_PALETTE = ["#285B82","#244D43","#72527E","#8A593D","#536B82","#657343","#8A4960","#55736D","#66558A","#8A713E"];
   let data = load(); let filter = "all"; let toastTimer; let memorySuggestions = []; let activeTaskId = data.activeTaskId || null;
   function assignRoomDefaults(){(data.tasks||[]).forEach((t,i)=>{if(!t.roomColor)t.roomColor=ROOM_PALETTE[i%ROOM_PALETTE.length];if(!Array.isArray(t.chatMessages))t.chatMessages=[];if(typeof t.roomMemory!=="string")t.roomMemory="";});if(activeTaskId&&!data.tasks.some(t=>t.id===activeTaskId))activeTaskId=null;data.activeTaskId=activeTaskId;}
@@ -15,7 +15,7 @@
     let raw=localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY),v=null;
     try{v=raw?JSON.parse(raw):null;}catch(e){}
     let loaded=v&&Array.isArray(v.tasks)&&Array.isArray(v.projects)&&Array.isArray(v.memos)?{...v}:structuredClone(initial);
-    loaded={...loaded,memories:Array.isArray(loaded.memories)?loaded.memories:[],gourmetEntries:Array.isArray(loaded.gourmetEntries)?loaded.gourmetEntries:[],personalEvents:Array.isArray(loaded.personalEvents)?loaded.personalEvents:[],personalTodos:Array.isArray(loaded.personalTodos)?loaded.personalTodos:[],memoryContextEnabled:loaded.memoryContextEnabled===true,chatMessages:Array.isArray(loaded.chatMessages)?loaded.chatMessages:[],healthSnapshots:Array.isArray(loaded.healthSnapshots)?loaded.healthSnapshots:[],calendarEvents:Array.isArray(loaded.calendarEvents)?loaded.calendarEvents:[],calendarSync:loaded.calendarSync?{...loaded.calendarSync,connected:false}:null,briefingRuns:loaded.briefingRuns&&typeof loaded.briefingRuns==="object"?loaded.briefingRuns:{}};
+    loaded={...loaded,memories:Array.isArray(loaded.memories)?loaded.memories:[],deletedMemoryIds:Array.isArray(loaded.deletedMemoryIds)?loaded.deletedMemoryIds:[],gourmetEntries:Array.isArray(loaded.gourmetEntries)?loaded.gourmetEntries:[],personalEvents:Array.isArray(loaded.personalEvents)?loaded.personalEvents:[],personalTodos:Array.isArray(loaded.personalTodos)?loaded.personalTodos:[],memoryContextEnabled:loaded.memoryContextEnabled===true,chatMessages:Array.isArray(loaded.chatMessages)?loaded.chatMessages:[],healthSnapshots:Array.isArray(loaded.healthSnapshots)?loaded.healthSnapshots:[],calendarEvents:Array.isArray(loaded.calendarEvents)?loaded.calendarEvents:[],calendarSync:loaded.calendarSync?{...loaded.calendarSync,connected:false}:null,briefingRuns:loaded.briefingRuns&&typeof loaded.briefingRuns==="object"?loaded.briefingRuns:{}};
     const migrationKey="claire-home-life-edition-migration-v3",backupKey="claire-home-pre-life-edition-backup-v2";
     if(!localStorage.getItem(migrationKey)){
       const oldProjects=loaded.projects.filter(p=>/himawari|ひまわり|ヒマワリ/i.test(String(p.name||"")+" "+String(p.description||"")));
@@ -152,7 +152,7 @@
       save();renderMemorySuggestions();
     }else if(dismissIndex!==undefined){memorySuggestions.splice(Number(dismissIndex),1);renderMemorySuggestions();}
   });
-  $("memoryList").addEventListener("click",e=>{const confirmId=e.target.closest("[data-memory-confirm]")?.dataset.memoryConfirm;const editId=e.target.closest("[data-memory-edit]")?.dataset.memoryEdit;const deleteId=e.target.closest("[data-memory-delete]")?.dataset.memoryDelete;const list=data.memories||[];if(confirmId){const m=list.find(x=>x.id===confirmId);if(m){m.confirmed=!m.confirmed;m.updatedAt=new Date().toISOString();save();notify(m.confirmed?"AI共有を許可したよ":"AI共有を停止したよ");}}else if(editId){const m=list.find(x=>x.id===editId);if(m){const title=prompt("メモリーのタイトル",m.title);if(title===null)return;const content=prompt("記憶する内容",m.content);if(content===null)return;if(!title.trim()||!content.trim()){notify("タイトルと内容を入力してね");return;}m.title=title.trim().slice(0,100);m.content=content.trim().slice(0,1000);m.updatedAt=new Date().toISOString();save();notify("メモリーを更新したよ");}}else if(deleteId){if(confirm("このメモリーを削除しますか？")){data.memories=list.filter(x=>x.id!==deleteId);save();notify("メモリーを削除したよ");}}});
+  $("memoryList").addEventListener("click",async e=>{const confirmId=e.target.closest("[data-memory-confirm]")?.dataset.memoryConfirm;const editId=e.target.closest("[data-memory-edit]")?.dataset.memoryEdit;const deleteId=e.target.closest("[data-memory-delete]")?.dataset.memoryDelete;const list=data.memories||[];if(confirmId){const m=list.find(x=>x.id===confirmId);if(m){m.confirmed=!m.confirmed;m.updatedAt=new Date().toISOString();save();notify(m.confirmed?"内容を確認済みにしたよ":"未確認に戻したよ");}}else if(editId){const m=list.find(x=>x.id===editId);if(m){const title=prompt("メモリーのタイトル",m.title);if(title===null)return;const content=prompt("記憶する内容",m.content);if(content===null)return;if(!title.trim()||!content.trim()){notify("タイトルと内容を入力してね");return;}m.title=title.trim().slice(0,120);m.content=content.trim().slice(0,5000);m.updatedAt=new Date().toISOString();save();notify("メモリーを更新したよ");}}else if(deleteId){if(confirm("このメモリーを削除しますか？")){const archived=await archiveKnowledgeItem(deleteId);if(!archived){data.deletedMemoryIds=data.deletedMemoryIds||[];if(!data.deletedMemoryIds.includes(deleteId))data.deletedMemoryIds.push(deleteId);}data.memories=list.filter(x=>x.id!==deleteId);save();notify(archived?"メモリーを削除・アーカイブしたよ":"端末から削除したよ。クラウド側は次回同期時に反映するね");}}});
   const detailDialog=$("detailDialog");
   function showDetail(){if(!detailDialog)return;try{if(typeof detailDialog.showModal==="function"&&!detailDialog.open){detailDialog.showModal();}else{detailDialog.setAttribute("open","");}}catch(err){detailDialog.setAttribute("open","");}}
   function hideDetail(){if(!detailDialog)return;try{if(typeof detailDialog.close==="function"&&detailDialog.open)detailDialog.close();else detailDialog.removeAttribute("open");}catch(err){detailDialog.removeAttribute("open");}}
@@ -353,6 +353,13 @@
       const health=await healthResponse.json().catch(()=>({}));
       if(healthResponse.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。再ログインしてください。");}
       if(!healthResponse.ok)throw new Error(health.error||"D1が未設定です (HTTP "+healthResponse.status+")");
+      const pendingDeletes=Array.isArray(data.deletedMemoryIds)?data.deletedMemoryIds.slice():[];
+      for(const id of pendingDeletes){
+        const response=await fetch(endpoint+"/knowledge/items/"+encodeURIComponent(id),{method:"DELETE",credentials:"omit",headers:authHeaders()});
+        if(response.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。");}
+        if(response.status!==404&&!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"削除の同期に失敗しました。");}
+        data.deletedMemoryIds=data.deletedMemoryIds.filter(value=>value!==id);
+      }
       const listResponse=await fetch(endpoint+"/knowledge/items?type=memory&limit=500",{headers:authHeaders(),credentials:"omit"});
       const list=await listResponse.json().catch(()=>({}));
       if(!listResponse.ok)throw new Error(list.error||"記憶を取得できませんでした。");
