@@ -1,4 +1,4 @@
-const CACHE = "claire-home-life-v27";
+const CACHE = "claire-home-life-v28";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
