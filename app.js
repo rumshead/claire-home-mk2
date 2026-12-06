@@ -292,7 +292,7 @@
   function getKnowledgeConfig(){
     try{
       const saved=JSON.parse(localStorage.getItem(KNOWLEDGE_CONFIG_KEY))||{};
-      return {endpoint:(saved.endpoint||getChatConfig().endpoint||"").replace(/\\/$/,"")};
+      return {endpoint:(saved.endpoint||getChatConfig().endpoint||"").replace(/\/$/,"")};
     }catch(e){return {endpoint:getChatConfig().endpoint||""};}
   }
   function setKnowledgeStatus(message,connected=false){
@@ -307,8 +307,8 @@
     else setKnowledgeStatus("Worker URLを保存し、専用パスフレーズでログインしてください。");
   }
   $("knowledgeSaveEndpoint").addEventListener("click",()=>{
-    const endpoint=$("knowledgeEndpoint").value.trim().replace(/\\/$/,"");
-    if(!/^https:\\/\\//.test(endpoint)){setKnowledgeStatus("https:// から始まるWorker URLを入力してください。");return;}
+    const endpoint=$("knowledgeEndpoint").value.trim().replace(/\/$/,"");
+    if(!/^https:\/\//.test(endpoint)){setKnowledgeStatus("https:// から始まるWorker URLを入力してください。");return;}
     localStorage.setItem(KNOWLEDGE_CONFIG_KEY,JSON.stringify({endpoint}));
     setKnowledgeStatus("Worker URLをこの端末に保存しました。次にログインしてください。");
     notify("接続先を保存したよ");
