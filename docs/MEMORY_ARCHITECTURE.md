@@ -168,3 +168,45 @@ The current Phase 1 source stores memories in browser localStorage. When the mem
 - Imported workouts merge by start time and activity type into the matching daily snapshot; repeated automation runs update rather than duplicate the same workout. Existing daily metrics and commute summaries are preserved when the handoff contains only a workout.
 - The recommended iPhone route uses the free Actions app's Find Workout action plus an Apple Watch Workout End personal automation. Availability of workout details and unattended automation depends on iOS permissions and the Actions app version.
 - The PWA remains a static website and does not access HealthKit directly. No paid Cloudflare service, billing, database, Strava API, or external health-data storage is introduced. The manual Apple Health XML import remains a fallback.
+
+
+## Phase 6 — Private cloud knowledge store (Worker API implemented; D1 provisioning pending)
+
+The user approved a persistent external memory database for CLAIRE HOME. The repository is public, so private memories, family details, personal documents, API credentials, and exports must never be committed to GitHub.
+
+### Architecture
+
+```
+iPhone PWA
+  | HTTPS + signed 12-hour session
+  v
+Cloudflare Worker (existing authentication)
+  | D1 binding: DB
+  v
+Cloudflare D1 (private knowledge records + revision history)
+```
+
+The browser must never access D1 directly. The Worker verifies the existing signed session before every knowledge API request. The database is a single-owner private store; it is not shared with family members or other accounts.
+
+### Implemented in source
+
+- D1 migration: `worker/migrations/0001_knowledge_store.sql`.
+- Authenticated endpoints: `GET /knowledge/health`, `GET /knowledge/items`, `POST /knowledge/items`, and soft-archive `DELETE /knowledge/items/:id`.
+- Record types: memory, project, decision, idea, note, and reference.
+- Metadata: category, project association, importance, source, confirmation, active/archive state, version, and timestamps.
+- Before an update or archive, the prior record is copied to `knowledge_revisions`.
+- Bounded request and field sizes; no bulk transcript ingestion.
+
+### Not yet completed
+
+- D1 database creation and Worker binding in the user's Cloudflare account.
+- Applying the SQL migration to the live D1 database.
+- PWA sign-in and sync UI for this knowledge store.
+- Local-to-cloud import preview, conflict resolution, restore/export, and end-to-end tests.
+- Any automatic bridge from ChatGPT conversations to D1. CLAIRE HOME data is not automatically visible to ChatGPT; a separate explicit integration is required.
+
+No personal data is uploaded during this phase. Existing local browser data remains unchanged until a user-reviewed migration flow is ready.
+
+### Free-only constraint
+
+Use D1 only while the account remains on Workers Free. Current published D1 Free limits are 5 million rows read/day, 100,000 rows written/day, 5 GB account-wide storage, and 500 MB per database. If a limit is reached, stop and wait for reset. Never enable billing or upgrade automatically.
