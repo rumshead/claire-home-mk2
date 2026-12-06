@@ -1,5 +1,8 @@
 # CLAIRE HOME — Chat implementation plan
 
+> **Retired (2026-12-06):** This plan is historical. The Life Edition does not include an in-app chat interface. Do not reintroduce a chat tab, composer, task mini-chat, or transcript-based memory flow unless the user explicitly requests a new chat feature. The legacy Worker route is compatibility-only.
+
+
 ## Goal
 Make the in-app Claire conversation the primary interaction surface for the personal assistant, not a decorative mock chat.
 
