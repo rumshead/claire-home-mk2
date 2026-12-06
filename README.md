@@ -1,13 +1,12 @@
 # CLAIRE HOME — LIFE EDITION
 
-A personal-space PWA for daily life, health, food discoveries, personal projects, and conversations with Claire.
+A personal-space PWA for daily life, health, food discoveries, and personal projects.
 
 ## Main spaces
 - **Home** — a quiet landing page, quick access to Health, Gourmet Log, and personal projects.
 - **Health** — local Apple Health / Fitness import, activity summaries, and the latest seven workout rows.
 - **Gourmet Log** — local restaurant journal with photos, visit date, area, cuisine, budget, rating, dishes, drinks, wine, revisit flag, notes, and search.
 - **Projects** — personal projects and archives. Círculo is retained as a long-term business archive; PROJECT CREA, STUDY, and PROJECT CLAIRE remain personal workspaces.
-- **Chat** — private Claire conversation UI using the existing Cloudflare Worker adapter.
 - **Memory** — user-curated structured memory and ordinary notes.
 
 ## Removed from the daily interface
