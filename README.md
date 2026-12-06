@@ -19,7 +19,7 @@ Gourmet Log entries and compressed photos are stored in the same local browser d
 ## Privacy and free-tier policy
 - No analytics or third-party tracking.
 - Health and Gourmet Log data remain local to the device.
-- No paid Cloudflare features, billing changes, paid AI fallback, or external database are introduced.
+- No paid Cloudflare features, billing changes, or paid AI fallback are introduced. A private Cloudflare D1 knowledge store is being prepared under the Free plan; it is not active until the owner provisions and binds it.
 - The existing authenticated Cloudflare Worker chat connection remains optional.
 
 ## Deploy
