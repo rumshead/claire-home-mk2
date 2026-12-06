@@ -287,6 +287,111 @@
   function setAuthSession(session){localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify(session));updateAuthUI();}
   function clearAuthSession(){localStorage.removeItem(AUTH_SESSION_KEY);updateAuthUI();}
   function authHeaders(headers={}){return {...headers,Authorization:"Bearer "+getAuthToken()};}
+
+  const KNOWLEDGE_CONFIG_KEY="claire-knowledge-api-v1";
+  function getKnowledgeConfig(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(KNOWLEDGE_CONFIG_KEY))||{};
+      return {endpoint:(saved.endpoint||getChatConfig().endpoint||"").replace(/\\/$/,"")};
+    }catch(e){return {endpoint:getChatConfig().endpoint||""};}
+  }
+  function setKnowledgeStatus(message,connected=false){
+    const status=$("knowledgeCloudStatus"),detail=$("knowledgeSyncStatus");
+    if(status){status.innerHTML='<i></i> '+(connected?"接続済み":"未接続");status.classList.toggle("connected",connected);}
+    if(detail)detail.textContent=message;
+  }
+  function initKnowledgeSettings(){
+    const config=getKnowledgeConfig();
+    if($("knowledgeEndpoint"))$("knowledgeEndpoint").value=config.endpoint;
+    if(getAuthToken())setKnowledgeStatus("本人認証済み。D1の状態を確認できます。",true);
+    else setKnowledgeStatus("Worker URLを保存し、専用パスフレーズでログインしてください。");
+  }
+  $("knowledgeSaveEndpoint").addEventListener("click",()=>{
+    const endpoint=$("knowledgeEndpoint").value.trim().replace(/\\/$/,"");
+    if(!/^https:\\/\\//.test(endpoint)){setKnowledgeStatus("https:// から始まるWorker URLを入力してください。");return;}
+    localStorage.setItem(KNOWLEDGE_CONFIG_KEY,JSON.stringify({endpoint}));
+    setKnowledgeStatus("Worker URLをこの端末に保存しました。次にログインしてください。");
+    notify("接続先を保存したよ");
+  });
+  $("knowledgeLogin").addEventListener("click",async()=>{
+    const endpoint=getKnowledgeConfig().endpoint,password=$("knowledgePassword").value;
+    if(!endpoint){setKnowledgeStatus("先にWorker URLを保存してください。");return;}
+    if(password.length<16){setKnowledgeStatus("専用パスフレーズは16文字以上にしてください。");return;}
+    const button=$("knowledgeLogin");button.disabled=true;button.textContent="認証中…";
+    try{
+      const response=await fetch(endpoint+"/auth/login",{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.token)throw new Error(result.error||"HTTP "+response.status);
+      setAuthSession({token:result.token,expiresAt:result.expiresAt});
+      $("knowledgePassword").value="";
+      setKnowledgeStatus("ログイン済み。D1の接続を確認できます。",true);
+      notify("本人認証が完了したよ");
+    }catch(error){setKnowledgeStatus("ログインできませんでした："+error.message);}
+    finally{button.disabled=false;button.textContent="ログイン";}
+  });
+  $("knowledgeLogout").addEventListener("click",()=>{
+    clearAuthSession();setKnowledgeStatus("ログアウトしました。");notify("ログアウトしたよ");
+  });
+  async function archiveKnowledgeItem(id){
+    const endpoint=getKnowledgeConfig().endpoint;
+    if(!endpoint||!getAuthToken())return false;
+    try{
+      const response=await fetch(endpoint+"/knowledge/items/"+encodeURIComponent(id),{method:"DELETE",credentials:"omit",headers:authHeaders()});
+      if(response.status===404)return true;
+      if(response.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました");}
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      return true;
+    }catch(error){setKnowledgeStatus("クラウド側のアーカイブは未確認です："+error.message);return false;}
+  }
+  $("knowledgeSync").addEventListener("click",async()=>{
+    const endpoint=getKnowledgeConfig().endpoint,button=$("knowledgeSync");
+    if(!endpoint){setKnowledgeStatus("先にWorker URLを保存してください。");return;}
+    if(!getAuthToken()){setKnowledgeStatus("先に専用パスフレーズでログインしてください。");return;}
+    button.disabled=true;button.textContent="同期中…";setKnowledgeStatus("非公開データベースへ安全に接続しています。",true);
+    try{
+      const healthResponse=await fetch(endpoint+"/knowledge/health",{headers:authHeaders(),credentials:"omit"});
+      const health=await healthResponse.json().catch(()=>({}));
+      if(healthResponse.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。再ログインしてください。");}
+      if(!healthResponse.ok)throw new Error(health.error||"D1が未設定です (HTTP "+healthResponse.status+")");
+      const listResponse=await fetch(endpoint+"/knowledge/items?type=memory&limit=500",{headers:authHeaders(),credentials:"omit"});
+      const list=await listResponse.json().catch(()=>({}));
+      if(!listResponse.ok)throw new Error(list.error||"記憶を取得できませんでした。");
+      const remoteItems=Array.isArray(list.items)?list.items:[];
+      const remoteMap=new Map(remoteItems.map(item=>[item.id,item]));
+      const localItems=Array.isArray(data.memories)?data.memories:[];
+      let uploaded=0,downloaded=0,keptRemote=0;
+      for(const local of localItems){
+        const localDate=Date.parse(local.updatedAt||local.createdAt||0)||0;
+        const remote=remoteMap.get(local.id);
+        if(!remote){
+          const response=await fetch(endpoint+"/knowledge/items",{method:"POST",credentials:"omit",headers:authHeaders({"Content-Type":"text/plain;charset=UTF-8"}),body:JSON.stringify({...local,type:"memory",updatedAt:local.updatedAt||new Date().toISOString()})});
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(result.error||"記憶をアップロードできませんでした。");
+          uploaded++;
+        }else{
+          const remoteDate=Date.parse(remote.updatedAt||0)||0;
+          if(localDate>remoteDate){
+            const response=await fetch(endpoint+"/knowledge/items",{method:"POST",credentials:"omit",headers:authHeaders({"Content-Type":"text/plain;charset=UTF-8"}),body:JSON.stringify({...local,type:"memory"})});
+            const result=await response.json().catch(()=>({}));
+            if(!response.ok)throw new Error(result.error||"更新を保存できませんでした。");
+            uploaded++;
+          }else if(remoteDate>localDate){
+            Object.assign(local,{category:remote.category,title:remote.title,content:remote.content,projectId:remote.projectId||null,importance:remote.importance,source:remote.source,confirmed:remote.confirmed,updatedAt:remote.updatedAt});
+            keptRemote++;
+          }
+          remoteMap.delete(local.id);
+        }
+      }
+      for(const remote of remoteMap.values()){
+        data.memories.push({id:remote.id,category:remote.category,title:remote.title,content:remote.content,projectId:remote.projectId||null,importance:remote.importance,source:remote.source,confirmed:remote.confirmed,updatedAt:remote.updatedAt});
+        downloaded++;
+      }
+      save();
+      setKnowledgeStatus("同期完了：送信 "+uploaded+" 件・受信 "+downloaded+" 件・クラウド優先 "+keptRemote+" 件。D1保存 "+health.active+" 件。",true);
+      notify("クレアの記憶庫を同期したよ");
+    }catch(error){setKnowledgeStatus("同期できませんでした："+error.message, false);}
+    finally{button.disabled=false;button.textContent="記憶を同期する";}
+  });
   function updateAuthUI(message){
     const session=getAuthSession(),badge=$("authStatus"),out=$("authMessage");
     if(badge){badge.textContent=session?"ログイン済み":"未ログイン";badge.classList.toggle("pending",!session);}
@@ -445,7 +550,7 @@
   $("syncTodoistBtn").addEventListener("click",syncTodoist);
   $("saveCalendarClientId").addEventListener("click",()=>{const value=$("calendarClientId").value.trim();if(!value.endsWith(".apps.googleusercontent.com")){$("calendarSyncStatus").textContent="Google OAuthクライアントIDの形式を確認してください。";return;}localStorage.setItem(CALENDAR_CLIENT_KEY,value);$("calendarSyncStatus").textContent="クライアントIDをこの端末に保存しました。Googleカレンダーに接続できます。";});
   $("connectGoogleCalendar").addEventListener("click",connectGoogleCalendar);
-  initCalendarSettings();initChatSettings();$("gourmetDate").value=localDateKey();renderTopics();renderCalendarEvents();renderGourmet();
+  initCalendarSettings();initChatSettings();initKnowledgeSettings();$("gourmetDate").value=localDateKey();renderTopics();renderCalendarEvents();renderGourmet();
   consumeHealthShortcutHandoff().catch(error=>{history.replaceState(null,"",location.pathname+location.search);alert("ショートカットからワークアウトを受け取れませんでした："+error.message);});
 
 
