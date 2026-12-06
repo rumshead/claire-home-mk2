@@ -128,11 +128,11 @@
         <article class="panel content-panel settings-card settings-list">
           <div><div><b>データのバックアップ</b><p>端末内のデータ一式（タスク・プロジェクト・メモ・記憶・健康・グルメ等）をJSON形式で保存します。Cloudflare D1のデータは含みません。</p></div><button id="settingsExport" class="secondary-btn">書き出す</button></div>
           <div><div><b>バックアップの統合</b><p>既存データを残したまま、バックアップ内の端末データを統合します。Cloudflare D1の復元には使えません。</p></div><label class="secondary-btn file-label">ファイルを選択<input id="importFile" type="file" accept="application/json,.json" hidden></label></div>
-          <div><div><b>この端末のデータ</b><p>この端末のブラウザ内データだけを消去します。Cloudflare D1のクラウド記憶は消去されません。</p></div><button id="resetBtn" class="danger-btn">全データを消去</button></div>
+          <div><div><b>この端末のデータ</b><p>この端末のブラウザ内データだけを消去します。Cloudflare D1のクラウド記憶は消去されません。</p></div><button id="resetBtn" class="danger-btn">端末内データを消去</button></div>
         </article>
         <div class="settings-section-title"><span>03</span><div><b>プライバシーと安全</b><small>データの扱い・権限</small></div></div>
         <article class="panel content-panel settings-card">
-          <ul class="settings-bullets"><li>タスク・プロジェクト・メモは現在この端末のブラウザ内に保存されます。</li><li>アプリ内チャット機能は廃止されています。過去の会話データは互換性のため端末内に保持されますが、画面表示やAI送信には使用しません。</li><li>メモリーは本人が明示的に同期操作した場合だけ、認証済みWorker経由でCloudflare D1へ送信します。</li><li>認証情報・秘密鍵をGitHubの公開リポジトリへ保存しません。</li><li>外部への送信・予定変更・データ削除など、重要な操作は確認を前提に設計します。</li></ul>
+          <ul class="settings-bullets"><li>タスク・プロジェクト・メモ・健康・グルメデータはこの端末のブラウザ内に保存されます。</li><li>アプリ内チャット機能は廃止されています。過去の会話データは互換性のため端末内に保持されますが、画面表示やAI送信には使用しません。</li><li>メモリーは本人が明示的に同期操作した場合だけ、認証済みWorker経由でCloudflare D1へ送信します。</li><li>認証情報・秘密鍵をGitHubの公開リポジトリへ保存しません。</li><li>外部への送信・予定変更・データ削除など、重要な操作は確認を前提に設計します。</li></ul>
         </article>
         <div class="settings-section-title"><span>04</span><div><b>アプリ情報</b><small>バージョン・更新</small></div></div>
         <article class="panel content-panel settings-card app-info-card">
