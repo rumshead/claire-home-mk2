@@ -201,8 +201,9 @@ The browser must never access D1 directly. The Worker verifies the existing sign
 
 - D1 database creation and Worker binding in the user's Cloudflare account.
 - Applying the SQL migration to the live D1 database.
-- PWA sign-in and sync UI for this knowledge store.
-- Local-to-cloud import preview, conflict resolution, restore/export, and end-to-end tests.
+- Deploying the updated Worker and completing an authenticated live round-trip test.
+- PWA sign-in and manual sync UI for memory records (implemented in source).
+- Local-to-cloud import preview and explicit conflict review (current sync uses latest-updated timestamp), plus restore/export and end-to-end tests.
 - Any automatic bridge from ChatGPT conversations to D1. CLAIRE HOME data is not automatically visible to ChatGPT; a separate explicit integration is required.
 
 No personal data is uploaded during this phase. Existing local browser data remains unchanged until a user-reviewed migration flow is ready.
