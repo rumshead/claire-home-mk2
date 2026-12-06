@@ -1,5 +1,8 @@
 # CLAIRE HOME — Memory System Design
 
+> **Current Life Edition status (2026-12-06):** The in-app chat interface and chat-based memory suggestion workflow have been retired from the visible PWA. Historical chat implementation notes below are retained as engineering history only. The active memory workflow is user-curated local records plus explicit authenticated D1 sync; no chat transcript is sent to the Worker by the current UI.
+
+
 ## Goal
 
 Give Claire durable, structured context without treating the entire chat transcript as memory. Keep the first implementation compatible with the existing static PWA and Cloudflare Workers Free plan.
