@@ -305,6 +305,9 @@
         const workouts=new Map();
         for(const w of [...(Array.isArray(incoming.workouts)?incoming.workouts:[]),...(Array.isArray(current.workouts)?current.workouts:[])])workouts.set((w.startTime||"")+"|"+(w.type||""),w);
         merged.workouts=[...workouts.values()].slice(-100);
+        const commute=new Map();
+        for(const trip of [...(Array.isArray(incoming.commute)?incoming.commute:[]),...(Array.isArray(current.commute)?current.commute:[])])commute.set([trip.mode,trip.label,trip.origin,trip.destination,trip.distanceKm,trip.durationMinutes].join("|"),trip);
+        merged.commute=[...commute.values()].slice(-20);
         data.healthSnapshots[index]=merged;
       }
       data.healthSnapshots.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
