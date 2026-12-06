@@ -191,6 +191,97 @@ export default {
       return json({ ok: true, authenticated: true }, 200);
     }
 
+
+    // Private knowledge store — Cloudflare D1 (Workers Free compatible).
+    // No user data is stored in the public GitHub repository.
+    if (url.pathname.startsWith("/knowledge/")) {
+      if (!env.DB || typeof env.DB.prepare !== "function") {
+        return json({ error: "非公開データベースがまだ接続されていません。Cloudflare D1を作成し、WorkerにDB bindingを設定してください。", code: "D1_NOT_CONFIGURED" }, 503);
+      }
+      const allowedTypes = ["memory", "project", "decision", "idea", "note", "reference"];
+      const now = new Date().toISOString();
+      const toRecord = row => ({
+        id: row.id, type: row.type, category: row.category, title: row.title,
+        content: row.content, projectId: row.project_id || null,
+        importance: row.importance, source: row.source,
+        confirmed: Boolean(row.confirmed), status: row.status,
+        createdAt: row.created_at, updatedAt: row.updated_at
+      });
+      if (url.pathname === "/knowledge/health" && request.method === "GET") {
+        try {
+          const row = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active FROM knowledge_items").first();
+          return json({ connected: true, total: Number(row?.total || 0), active: Number(row?.active || 0), checkedAt: now }, 200);
+        } catch {
+          return json({ error: "データベースの初期化が必要です。migrationを適用してください。", code: "D1_MIGRATION_REQUIRED" }, 503);
+        }
+      }
+      if (url.pathname === "/knowledge/items" && request.method === "GET") {
+        try {
+          const type = url.searchParams.get("type");
+          const updatedAfter = url.searchParams.get("updatedAfter");
+          const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 250));
+          let query = "SELECT id,type,category,title,content,project_id,importance,source,confirmed,status,created_at,updated_at FROM knowledge_items";
+          const conditions = [];
+          const bindings = [];
+          if (type && allowedTypes.includes(type)) { conditions.push("type = ?"); bindings.push(type); }
+          if (updatedAfter && /^\\d{4}-\\d{2}-\\d{2}T/.test(updatedAfter)) { conditions.push("updated_at > ?"); bindings.push(updatedAfter); }
+          conditions.push("status = 'active'");
+          query += " WHERE " + conditions.join(" AND ") + " ORDER BY importance DESC, updated_at DESC LIMIT ?";
+          bindings.push(limit);
+          const result = await env.DB.prepare(query).bind(...bindings).all();
+          return json({ items: (result.results || []).map(toRecord), fetchedAt: now, hasMore: (result.results || []).length === limit }, 200);
+        } catch {
+          return json({ error: "知識データを読み込めませんでした。データベース設定を確認してください。" }, 503);
+        }
+      }
+      const itemMatch = url.pathname.match(/^\\/knowledge\\/items\\/([A-Za-z0-9_-]{1,80})$/);
+      if (itemMatch && request.method === "DELETE") {
+        const id = itemMatch[1];
+        try {
+          const old = await env.DB.prepare("SELECT * FROM knowledge_items WHERE id = ? AND status = 'active'").bind(id).first();
+          if (!old) return json({ error: "対象の記録が見つかりません。" }, 404);
+          await env.DB.batch([
+            env.DB.prepare("INSERT INTO knowledge_revisions (item_id, version, snapshot_json, changed_at) VALUES (?, ?, ?, ?)").bind(id, Number(old.version || 1), JSON.stringify(toRecord(old)), now),
+            env.DB.prepare("UPDATE knowledge_items SET status = 'archived', version = version + 1, updated_at = ? WHERE id = ?").bind(now, id)
+          ]);
+          return json({ ok: true, id, archivedAt: now }, 200);
+        } catch {
+          return json({ error: "記録をアーカイブできませんでした。" }, 503);
+        }
+      }
+      if (url.pathname === "/knowledge/items" && request.method === "POST") {
+        const raw = await request.text();
+        if (raw.length > 16000) return json({ error: "Request too large" }, 413);
+        let body;
+        try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON" }, 400); }
+        const id = typeof body.id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(body.id) ? body.id : crypto.randomUUID();
+        const type = allowedTypes.includes(body.type) ? body.type : "memory";
+        const category = typeof body.category === "string" ? body.category.slice(0, 40) : "general";
+        const title = typeof body.title === "string" ? body.title.trim() : "";
+        const content = typeof body.content === "string" ? body.content.trim() : "";
+        const projectId = typeof body.projectId === "string" ? body.projectId.slice(0, 100) : null;
+        const importance = Math.max(1, Math.min(5, Math.round(Number(body.importance) || 3)));
+        const source = ["user", "assistant_suggestion", "import", "assistant"].includes(body.source) ? body.source : "user";
+        const confirmed = body.confirmed === true ? 1 : 0;
+        if (!title || title.length > 120 || !content || content.length > 5000) return json({ error: "タイトルは120文字以内、本文は5,000文字以内で入力してください。" }, 400);
+        try {
+          const old = await env.DB.prepare("SELECT * FROM knowledge_items WHERE id = ?").bind(id).first();
+          if (old) {
+            await env.DB.batch([
+              env.DB.prepare("INSERT INTO knowledge_revisions (item_id, version, snapshot_json, changed_at) VALUES (?, ?, ?, ?)").bind(id, Number(old.version || 1), JSON.stringify(toRecord(old)), now),
+              env.DB.prepare("UPDATE knowledge_items SET type=?,category=?,title=?,content=?,project_id=?,importance=?,source=?,confirmed=?,status='active',version=version+1,updated_at=? WHERE id=?").bind(type,category,title,content,projectId,importance,source,confirmed,now,id)
+            ]);
+          } else {
+            await env.DB.prepare("INSERT INTO knowledge_items (id,type,category,title,content,project_id,importance,source,confirmed,status,version,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'active',1,?,?)").bind(id,type,category,title,content,projectId,importance,source,confirmed,now,now).run();
+          }
+          return json({ ok: true, id, updatedAt: now }, 200);
+        } catch {
+          return json({ error: "記録を保存できませんでした。Free枠の上限またはデータベース設定を確認してください。" }, 503);
+        }
+      }
+      return json({ error: "Not found" }, 404);
+    }
+
     if (url.pathname === "/todoist/snapshot" && request.method === "GET") {
       if (!env.TODOIST_API_TOKEN) return json({ error: "Todoist連携が未設定です。Worker secret TODOIST_API_TOKEN を登録してください。" }, 503);
       try {
