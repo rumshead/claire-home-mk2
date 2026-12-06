@@ -218,6 +218,7 @@ export default {
       if (url.pathname === "/knowledge/items" && request.method === "GET") {
         try {
           const type = url.searchParams.get("type");
+          if (type && !allowedTypes.includes(type)) return json({ error: "Invalid knowledge type" }, 400);
           const updatedAfter = url.searchParams.get("updatedAfter");
           const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 250));
           let query = "SELECT id,type,category,title,content,project_id,importance,source,confirmed,status,created_at,updated_at FROM knowledge_items";
