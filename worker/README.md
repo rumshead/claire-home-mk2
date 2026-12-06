@@ -71,7 +71,9 @@ The authenticated Worker now includes a private knowledge API backed by Cloudfla
 - Worker routes are implemented: `GET /knowledge/health`, `GET /knowledge/items`, `POST /knowledge/items`, and `DELETE /knowledge/items/:id`.
 - SQL schema is in `worker/migrations/0001_knowledge_store.sql`.
 - D1 has **not** been provisioned or bound yet. Until the database is created, the API returns `D1_NOT_CONFIGURED` and does not write anywhere.
-- The existing PWA still keeps its current local data. No automatic migration or upload occurs until an explicit authenticated sync flow is added and tested.
+- The Memory view now includes Worker URL setup, password login, and a manual local/cloud memory sync action. The sync is explicit; it does not run in the background.
+- Local memory deletion is queued as a cloud archive when offline and is applied on the next successful sync.
+- Existing local data is not uploaded until the user presses the sync button. The live round-trip remains unverified until D1 is provisioned and the updated Worker is deployed.
 
 ### Create and connect D1 (manual Cloudflare step)
 
