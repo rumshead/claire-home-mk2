@@ -1,4 +1,4 @@
-# CLAIRE HOME Chat API — Cloudflare Workers AI
+# CLAIRE HOME Worker — private memory and legacy compatibility
 
 This Worker uses Cloudflare Workers AI directly. It does not call OpenAI or another paid API.
 
@@ -56,10 +56,10 @@ Keep the account on Workers Free. Do not enable billing or paid add-ons.
 - `GET /health` — public, minimal service health check (no private data).
 - `POST /auth/login` — verifies the passphrase and issues a 12-hour signed session.
 - `GET /auth/verify` — verifies the current bearer session.
-- `POST /chat` — authenticated Workers AI chat.
+- `POST /chat` — legacy authenticated chat endpoint retained for compatibility; the current Life Edition PWA does not expose or call it.
 - `GET /todoist/snapshot` — authenticated, read-only Todoist projects/tasks snapshot (legacy integration).\n- `GET /knowledge/health` — authenticated D1 connection and record count check.\n- `GET /knowledge/items` — authenticated, bounded knowledge listing.\n- `POST /knowledge/items` — authenticated create/update with revision snapshots.\n- `DELETE /knowledge/items/:id` — authenticated soft archive with revision snapshot.
 
-The Worker does not store conversation history. The PWA keeps chat history locally and sends the recent conversation only when the user sends a message.
+The current Life Edition PWA does not expose a chat interface. Legacy `/chat` and `/memory/suggest` routes remain in the Worker for compatibility but are not used by the current visible app. The PWA uses the authenticated Worker only when the user explicitly requests private knowledge sync.
 
 
 ## Private knowledge database (D1)
