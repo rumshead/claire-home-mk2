@@ -263,8 +263,59 @@
   $("settingsBtn").addEventListener("click",()=>showView("settingsView"));
   $("settingsUpdateBtn").addEventListener("click",checkForAppUpdate);
   $("exportBtn").addEventListener("click",exportData);$("settingsExport").addEventListener("click",exportData);
-  $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const d=parsed.data||parsed;if(!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.memos))throw new Error("invalid");if(!confirm("読み込んだデータを現在のデータに追加・統合します。既存のタスクやメモは削除されません。続けますか？"))return;let addedProjects=0,addedTasks=0,addedMemos=0,addedMemories=0,addedGourmet=0;for(const p of d.projects){const existing=data.projects.find(x=>x.id===p.id||x.name===p.name);if(!existing){data.projects.push(p);addedProjects++;}else if(p.description&&(!existing.description||["店舗運営・情報整理","TF-100 / CREA の設計・試作・検証記録","わな猟免許の学習・試験情報・準備","AI秘書の構築"].includes(existing.description))){existing.description=p.description;}}const taskKeys=new Set(data.tasks.map(t=>(t.projectId||"")+"|"+String(t.title||"").trim().toLowerCase()));const taskIds=new Set(data.tasks.map(t=>t.id));for(const t of d.tasks){const key=(t.projectId||"")+"|"+String(t.title||"").trim().toLowerCase();if(!taskIds.has(t.id)&&!taskKeys.has(key)){data.tasks.push(t);taskIds.add(t.id);taskKeys.add(key);addedTasks++;}}const memoKeys=new Set(data.memos.map(m=>String(m.title||"")+"|"+String(m.body||"")));const memoIds=new Set(data.memos.map(m=>m.id));for(const m of d.memos){const key=String(m.title||"")+"|"+String(m.body||"");if(!memoIds.has(m.id)&&!memoKeys.has(key)){data.memos.push(m);memoIds.add(m.id);memoKeys.add(key);addedMemos++;}}const memoryKeys=new Set((data.memories||[]).map(m=>String(m.title||"")+"|"+String(m.content||"")));const memoryIds=new Set((data.memories||[]).map(m=>m.id));for(const m of (Array.isArray(d.memories)?d.memories:[])){const key=String(m.title||"")+"|"+String(m.content||"");if(m.id&&!memoryIds.has(m.id)&&!memoryKeys.has(key)&&typeof m.title==="string"&&typeof m.content==="string"){data.memories.push(m);memoryIds.add(m.id);memoryKeys.add(key);addedMemories++;}}const gourmetIds=new Set((data.gourmetEntries||[]).map(x=>x.id));for(const g of (Array.isArray(d.gourmetEntries)?d.gourmetEntries:[])){if(g.id&&!gourmetIds.has(g.id)&&typeof g.name==="string"){data.gourmetEntries.push(g);gourmetIds.add(g.id);addedGourmet++;}}save();notify("統合完了：タスク"+addedTasks+"件・メモ"+addedMemos+"件・メモリー"+addedMemories+"件・グルメ"+addedGourmet+"件");}catch(err){alert("読み込めないファイルです。CLAIRE HOMEのJSONデータを選んでね。");}finally{e.target.value="";}});
-  $("resetBtn").addEventListener("click",()=>{if(confirm("すべてのタスク・プロジェクト・メモを削除します。続けますか？")&&confirm("この操作は取り消せません。本当に消去しますか？")){data={...structuredClone(initial),memoryContextEnabled:false,chatMessages:[]};save();renderChat();notify("初期状態に戻したよ");}});
+  $("importFile").addEventListener("change",async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      const parsed=JSON.parse(await file.text()),d=parsed?.data||parsed;
+      if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.memos))throw new Error("invalid");
+      if(!confirm("バックアップを現在の端末データに統合します。既存データは削除しません。続けますか？"))return;
+      const counts={projects:0,tasks:0,memos:0,memories:0,gourmet:0,events:0,todos:0,health:0};
+      const projectIds=new Set(data.projects.map(p=>p.id));
+      for(const p of d.projects){
+        const existing=data.projects.find(x=>x.id===p.id||x.name===p.name);
+        if(!existing){data.projects.push(p);projectIds.add(p.id);counts.projects++;}
+        else if(p.description&&(!existing.description||["店舗運営・情報整理","TF-100 / CREA の設計・試作・検証記録","わな猟免許の学習・試験情報・準備","AI秘書の構築"].includes(existing.description)))existing.description=p.description;
+      }
+      const taskKeys=new Set(data.tasks.map(t=>(t.projectId||"")+"|"+String(t.title||"").trim().toLowerCase()));
+      const taskIds=new Set(data.tasks.map(t=>t.id));
+      for(const t of d.tasks){const key=(t.projectId||"")+"|"+String(t.title||"").trim().toLowerCase();if(!taskIds.has(t.id)&&!taskKeys.has(key)){data.tasks.push(t);taskIds.add(t.id);taskKeys.add(key);counts.tasks++;}}
+      const memoKeys=new Set(data.memos.map(m=>String(m.title||"")+"|"+String(m.body||"")));
+      const memoIds=new Set(data.memos.map(m=>m.id));
+      for(const m of d.memos){const key=String(m.title||"")+"|"+String(m.body||"");if(!memoIds.has(m.id)&&!memoKeys.has(key)){data.memos.push(m);memoIds.add(m.id);memoKeys.add(key);counts.memos++;}}
+      data.memories=Array.isArray(data.memories)?data.memories:[];
+      const memoryKeys=new Set(data.memories.map(m=>String(m.title||"")+"|"+String(m.content||"")));
+      const memoryIds=new Set(data.memories.map(m=>m.id));
+      for(const m of (Array.isArray(d.memories)?d.memories:[])){const key=String(m.title||"")+"|"+String(m.content||"");if(m.id&&!memoryIds.has(m.id)&&!memoryKeys.has(key)&&typeof m.title==="string"&&typeof m.content==="string"){data.memories.push(m);memoryIds.add(m.id);memoryKeys.add(key);counts.memories++;}}
+      data.gourmetEntries=Array.isArray(data.gourmetEntries)?data.gourmetEntries:[];
+      const gourmetIds=new Set(data.gourmetEntries.map(x=>x.id));
+      for(const g of (Array.isArray(d.gourmetEntries)?d.gourmetEntries:[])){if(g.id&&!gourmetIds.has(g.id)&&typeof g.name==="string"){data.gourmetEntries.push(g);gourmetIds.add(g.id);counts.gourmet++;}}
+      data.personalEvents=Array.isArray(data.personalEvents)?data.personalEvents:[];
+      const eventIds=new Set(data.personalEvents.map(x=>x.id)),eventKeys=new Set(data.personalEvents.map(x=>[x.title,x.date,x.time||""].join("|")));
+      for(const item of (Array.isArray(d.personalEvents)?d.personalEvents:[])){const key=[item.title,item.date,item.time||""].join("|");if((item.id&&!eventIds.has(item.id))&&!eventKeys.has(key)){data.personalEvents.push(item);eventIds.add(item.id);eventKeys.add(key);counts.events++;}}
+      data.personalTodos=Array.isArray(data.personalTodos)?data.personalTodos:[];
+      const todoIds=new Set(data.personalTodos.map(x=>x.id)),todoKeys=new Set(data.personalTodos.map(x=>[x.title,x.dueDate||""].join("|")));
+      for(const item of (Array.isArray(d.personalTodos)?d.personalTodos:[])){const key=[item.title,item.dueDate||""].join("|");if((item.id&&!todoIds.has(item.id))&&!todoKeys.has(key)){data.personalTodos.push(item);todoIds.add(item.id);todoKeys.add(key);counts.todos++;}}
+      data.healthSnapshots=Array.isArray(data.healthSnapshots)?data.healthSnapshots:[];
+      for(const incoming of (Array.isArray(d.healthSnapshots)?d.healthSnapshots:[])){
+        if(!incoming||typeof incoming.date!=="string")continue;
+        const index=data.healthSnapshots.findIndex(x=>x.date===incoming.date);
+        if(index<0){data.healthSnapshots.push(incoming);counts.health++;continue;}
+        const current=data.healthSnapshots[index],merged={...incoming,...current,date:incoming.date};
+        for(const field of ["steps","walkingDistanceKm","cyclingDistanceKm","sleepHours","activeEnergyKcal"])if(merged[field]===null||merged[field]===undefined)merged[field]=incoming[field]??null;
+        const workouts=new Map();
+        for(const w of [...(Array.isArray(incoming.workouts)?incoming.workouts:[]),...(Array.isArray(current.workouts)?current.workouts:[])])workouts.set((w.startTime||"")+"|"+(w.type||""),w);
+        merged.workouts=[...workouts.values()].slice(-100);
+        data.healthSnapshots[index]=merged;
+      }
+      data.healthSnapshots.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      data.healthSnapshots=data.healthSnapshots.slice(0,30);
+      data.deletedMemoryIds=[...new Set([...(data.deletedMemoryIds||[]),...(Array.isArray(d.deletedMemoryIds)?d.deletedMemoryIds:[])])];
+      save();
+      notify("統合完了：プロジェクト"+counts.projects+"・タスク"+counts.tasks+"・メモ"+counts.memos+"・記憶"+counts.memories+"・グルメ"+counts.gourmet+"・予定"+counts.events+"・ToDo"+counts.todos+"・健康日"+counts.health+"件");
+    }catch(err){alert("読み込めないファイルです。CLAIRE HOMEのJSONバックアップを選んでね。");}
+    finally{e.target.value="";}
+  });
+  $("resetBtn").addEventListener("click",()=>{if(confirm("この端末のローカルデータ（タスク・プロジェクト・メモ・記憶・健康・グルメ等）をすべて消去します。Cloudflare D1のクラウド記憶は消去されません。続けますか？")&&confirm("端末内のデータ消去は取り消せません。本当に消去しますか？")){data={...structuredClone(initial),memoryContextEnabled:false,chatMessages:[]};save();renderChat();notify("端末内データを初期化しました。クラウド記憶は保持されています。");}});
   function online(){const on=navigator.onLine;$("connection").innerHTML=on?"<i></i> ONLINE":"<i style='background:#d9b878'></i> OFFLINE";}
   window.addEventListener("online",online);window.addEventListener("offline",online);online();render();
 
@@ -353,10 +404,16 @@
       const health=await healthResponse.json().catch(()=>({}));
       if(healthResponse.status===401){clearAuthSession();throw new Error("ログインの有効期限が切れました。再ログインしてください。");}
       if(!healthResponse.ok)throw new Error(health.error||"D1が未設定です (HTTP "+healthResponse.status+")");
-      const listResponse=await fetch(endpoint+"/knowledge/items?type=memory&limit=500",{headers:authHeaders(),credentials:"omit"});
-      const list=await listResponse.json().catch(()=>({}));
-      if(!listResponse.ok)throw new Error(list.error||"記憶を取得できませんでした。");
-      const remoteItems=Array.isArray(list.items)?list.items:[];
+      const remoteItems=[];
+      for(let offset=0;offset<10000;offset+=500){
+        const listResponse=await fetch(endpoint+"/knowledge/items?type=memory&limit=500&offset="+offset,{headers:authHeaders(),credentials:"omit"});
+        const list=await listResponse.json().catch(()=>({}));
+        if(!listResponse.ok)throw new Error(list.error||"記憶を取得できませんでした。");
+        const page=Array.isArray(list.items)?list.items:[];
+        remoteItems.push(...page);
+        if(!list.hasMore)break;
+        if(offset>=9500)throw new Error("クラウド記憶が5,000件を超えています。安全のため同期を中止しました。");
+      }
       const localItems=Array.isArray(data.memories)?data.memories:[];
       const remoteMap=new Map(remoteItems.map(item=>[item.id,item]));
       const pendingDeletes=Array.isArray(data.deletedMemoryIds)?data.deletedMemoryIds.slice():[];
