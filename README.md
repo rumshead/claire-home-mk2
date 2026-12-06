@@ -1,26 +1,41 @@
 # CLAIRE HOME — LIFE EDITION
 
-A personal-space PWA for daily life, health, food discoveries, and personal projects.
+A personal-space PWA for daily life, health, food discoveries, personal projects, and user-curated knowledge.
 
 ## Main spaces
-- **Home** — a quiet landing page, quick access to Health, Gourmet Log, and personal projects.
+- **Home** — the landing page and quick access to personal areas.
 - **Health** — local Apple Health / Fitness import, activity summaries, and the latest seven workout rows.
-- **Gourmet Log** — local restaurant journal with photos, visit date, area, cuisine, budget, rating, dishes, drinks, wine, revisit flag, notes, and search.
-- **Projects** — personal projects and archives. Círculo is retained as a long-term business archive; PROJECT CREA, STUDY, and PROJECT CLAIRE remain personal workspaces.
-- **Memory** — user-curated structured memory and ordinary notes.
+- **Gourmet Log** — a local restaurant journal with photos, visit date, area, cuisine, budget, rating, dishes, drinks, wine, revisit flag, notes, and search.
+- **Projects** — personal projects and archives.
+- **Memory** — user-curated structured memories and ordinary notes, with explicit synchronization to the private D1 store.
+- **Settings** — local JSON backup/merge-restore, connection settings, and privacy controls.
 
-## Removed from the daily interface
-Work-oriented schedule, task, calendar, Todoist, and briefing screens are no longer part of the main navigation. Existing compatibility code and hidden legacy views remain in the source for safe migration; they are not presented as daily features.
+## Interface boundaries
+- There is no visible in-app chat tab, chat composer, or transcript-based memory workflow.
+- Legacy chat markup and Worker routes remain only for compatibility; they are not part of the current daily interface.
+- Work-oriented schedule, calendar, Todoist, and briefing screens are not current navigation features.
 
-## Data migration and preservation
-On the first launch of this Life Edition, the app makes a one-time local backup of the previous CLAIRE HOME data in browser localStorage under `claire-home-pre-life-edition-backup-v2`. The local safety copy excludes Himawari-labelled records and retired calendar / non-Círculo Todoist data. The active workspace then removes Himawari records, calendar caches, briefing checkpoints, and non-Círculo Todoist records. Círculo records and other personal project data are retained. The migration is local to the current browser and is not uploaded.
-Gourmet Log entries and compressed photos are stored in the same local browser database. Use the app's JSON export regularly. Data does not automatically sync between devices.
+## Data locations
+- Tasks, projects, memos, health records, gourmet entries, and locally curated memories are stored in this browser's localStorage.
+- Only the **Memory** records are synchronized to Cloudflare D1, and only after the owner explicitly confirms the sync preview.
+- D1 is accessed only by the authenticated Worker. The database ID, credentials, and personal records must never be committed to this repository.
+- The sync is manual; it does not run in the background. The sync preview is read-only until the owner confirms.
+- JSON export and merge-restore cover the local PWA data. They are not a backup or restore mechanism for the D1 database.
+- Local browser data does not automatically sync between devices. Health and Gourmet Log data remain local.
 
-## Privacy and free-tier policy
-- No analytics or third-party tracking.
-- Health and Gourmet Log data remain local to the device.
-- No paid Cloudflare features, billing changes, or paid AI fallback are introduced. A private Cloudflare D1 knowledge store and manual memory sync UI are prepared for the Free plan; the live database is not active until the owner provisions it, applies the migration, and binds it to the Worker.
-- The visible app has no chat tab, chat screen, chat composer, or chat-based memory suggestion UI. Legacy chat markup and transcript data are retained only in hidden compatibility storage; they are not presented or sent to AI. The Worker retains legacy chat routes for compatibility, while the Memory view uses its authenticated connection only for explicit private knowledge sync.
+## Deployment and privacy
+- The GitHub Pages site is built from this repository by the Pages workflow.
+- The repository source is public. Do not put personal records, credentials, API tokens, private prompts containing personal profile facts, or database identifiers in commits.
+- D1 data is stored server-side and is not included in the public repository.
+- No analytics or third-party tracking are included.
+- Cloudflare Workers and D1 must remain on the Free plan. Do not enable billing, upgrade plans, add paid services, or configure paid fallbacks. If a Free allowance is exhausted, stop and wait for reset.
+
+## Current infrastructure status
+- Cloudflare Worker: `claire-home-mk2`
+- D1 database: `claire-home-memory`
+- D1 schema: `worker/migrations/0001_knowledge_store.sql`
+- The owner has confirmed successful authenticated memory synchronization after creating the D1 database, applying the migration, and adding the `DB` binding in the Cloudflare dashboard.
+- The Worker dashboard binding is authoritative for the currently deployed service. The commented Wrangler template intentionally contains no database ID; do not deploy from Wrangler until a valid binding configuration is supplied locally.
 
 ## Deploy
-The GitHub Pages workflow deploys the static PWA from the repository root. After the commit is published, open the Pages URL on iPhone and refresh the installed PWA. If the old screen remains, use the in-app update control or close and reopen the PWA.
+The GitHub Pages workflow deploys the static PWA from the repository root. After a successful workflow run, refresh the installed PWA on iPhone. If the old screen remains, use the in-app update control or close and reopen the PWA.
