@@ -254,3 +254,16 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 .connection-pill.connected{border-color:#5c9a78;color:#a8d8b8}
 @media(max-width:600px){.knowledge-auth-row{grid-template-columns:1fr}.knowledge-actions .primary-btn,.knowledge-actions .secondary-btn{flex:1}.knowledge-sync-row{align-items:flex-start}.knowledge-sync-row .settings-help{width:100%;margin:0}}
 #memoryContextEnabled{display:none!important}
+
+/* Private Apple Health -> D1 sync */
+.health-cloud-panel{margin-top:16px;padding:15px;border:1px solid #d9b87845;border-radius:13px;background:linear-gradient(145deg,#18283d,#101a2a)}
+.health-cloud-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.health-cloud-heading h4{margin:2px 0 4px;font-size:14px;color:#f0e5d1}
+.health-cloud-heading small,.health-cloud-panel>small{display:block;color:var(--muted);font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.health-cloud-panel>p{font-size:10px;line-height:1.7}
+.health-cloud-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.health-cloud-buttons button{font-size:10px;padding:9px 11px}
+.health-token-field{display:grid;gap:6px;color:var(--gold2);font-size:10px;margin:12px 0}
+.health-token-field input{width:100%;min-width:0;background:#0c1625;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);font:inherit;font-size:11px}
+.health-token-field input:focus{outline:none;border-color:var(--gold)}
+@media(max-width:520px){.health-cloud-heading{flex-direction:column}.health-cloud-buttons button{flex:1}}
