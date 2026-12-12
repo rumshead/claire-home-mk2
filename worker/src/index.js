@@ -149,6 +149,106 @@ function sanitizeHealthSnapshot(input) {
   return output;
 }
 
+function syntropyDateKey(value) {
+  if (!value) return "";
+  const text = String(value);
+  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) return text;
+  const date = new Date(text);
+  if (!Number.isFinite(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const part = type => parts.find(item => item.type === type)?.value || "";
+  return part("year") + "-" + part("month") + "-" + part("day");
+}
+
+function normalizeSyntropyExport(body) {
+  const root = body?.data && typeof body.data === "object" ? body.data : body;
+  if (!root || !Array.isArray(root.metrics)) return null;
+  const days = new Map();
+  const getDay = value => {
+    const date = syntropyDateKey(value);
+    if (!date) return null;
+    if (!days.has(date)) days.set(date, { date, source: "Syntropy Health / Apple Health", workouts: [] });
+    return days.get(date);
+  };
+  const numeric = value => Number.isFinite(Number(value)) ? Number(value) : null;
+  const quantity = (row, metric) => {
+    for (const key of ["Avg", "avg", "average", "qty", "value"]) {
+      const n = numeric(row?.[key]);
+      if (n !== null) return n;
+    }
+    return null;
+  };
+  const unitFactor = (unit, kind) => {
+    const u = String(unit || "").toLowerCase();
+    if (kind === "distance") return u === "m" || u === "meter" || u === "meters" ? 0.001 : u === "mi" || u === "mile" || u === "miles" ? 1.609344 : 1;
+    if (kind === "energy") return u === "kj" ? 1 / 4.184 : 1;
+    if (kind === "weight") return u === "lb" || u === "lbs" ? 0.45359237 : 1;
+    if (kind === "sleep") return u === "s" || u === "sec" || u === "seconds" ? 1 / 3600 : u === "min" || u === "minutes" ? 1 / 60 : 1;
+    return 1;
+  };
+  for (const metric of root.metrics) {
+    const name = String(metric?.name || "").toLowerCase();
+    const rows = Array.isArray(metric?.data) ? metric.data : [];
+    for (const row of rows) {
+      const day = getDay(row?.date || row?.startDate || row?.start || row?.endDate);
+      if (!day) continue;
+      const value = quantity(row, metric);
+      const unit = row?.units || metric?.units || "";
+      if (["step_count", "steps"].includes(name) && value !== null) day.steps = (day.steps || 0) + value;
+      else if (["walking_running_distance", "distance_walking_running", "walking_distance"].includes(name) && value !== null) day.walkingDistanceKm = (day.walkingDistanceKm || 0) + value * unitFactor(unit, "distance");
+      else if (["cycling_distance", "distance_cycling"].includes(name) && value !== null) day.cyclingDistanceKm = (day.cyclingDistanceKm || 0) + value * unitFactor(unit, "distance");
+      else if (["active_energy", "active_energy_burned"].includes(name) && value !== null) day.activeEnergyKcal = (day.activeEnergyKcal || 0) + value * unitFactor(unit, "energy");
+      else if (["heart_rate", "resting_heart_rate"].includes(name) && value !== null) {
+        const field = name === "heart_rate" ? "heartRateBpm" : "restingHeartRateBpm";
+        day[field + "Samples"] = day[field + "Samples"] || [];
+        day[field + "Samples"].push(value);
+      } else if (["oxygen_saturation", "blood_oxygen", "blood_oxygen_saturation"].includes(name) && value !== null) {
+        day.bloodOxygenPercentSamples = day.bloodOxygenPercentSamples || [];
+        day.bloodOxygenPercentSamples.push(value * (String(unit).includes("%") ? 1 : 100));
+      } else if (["body_mass", "body_weight", "weight"].includes(name) && value !== null) {
+        day.weightKg = value * unitFactor(unit, "weight");
+      } else if (name === "sleep_analysis") {
+        const stage = String(row?.value || row?.category || "").toLowerCase();
+        if (["in bed", "inbed", "awake", "asleepunspecified"].includes(stage)) continue;
+        if (stage && !["core", "deep", "rem", "asleep", "sleeping"].includes(stage)) continue;
+        let hours = value !== null ? value * unitFactor(unit, "sleep") : null;
+        if (hours === null && row?.startDate && row?.endDate) {
+          const duration = (Date.parse(row.endDate) - Date.parse(row.startDate)) / 3600000;
+          if (Number.isFinite(duration) && duration > 0) hours = duration;
+        }
+        if (hours !== null && hours >= 0 && hours <= 24) day.sleepHours = (day.sleepHours || 0) + hours;
+      }
+    }
+  }
+  for (const workout of Array.isArray(root.workouts) ? root.workouts : []) {
+    const day = getDay(workout?.start || workout?.startDate || workout?.date);
+    if (!day) continue;
+    const distance = numeric(workout?.distance?.qty);
+    const energy = numeric(workout?.activeEnergyBurned?.qty);
+    const duration = numeric(workout?.duration);
+    const units = workout?.distance?.units || "";
+    day.workouts.push({
+      type: String(workout?.name || "Workout").slice(0, 40),
+      name: String(workout?.name || "Workout").slice(0, 80),
+      startTime: String(workout?.start || workout?.startDate || "").slice(0, 40),
+      ...(distance !== null ? { distanceKm: distance * unitFactor(units, "distance") } : {}),
+      ...(duration !== null ? { durationMinutes: duration / 60 } : {}),
+      ...(energy !== null ? { activeEnergyKcal: energy * unitFactor(workout?.activeEnergyBurned?.units, "energy") } : {})
+    });
+  }
+  const snapshots = [];
+  for (const day of days.values()) {
+    for (const [samplesField, field] of [["heartRateBpmSamples", "heartRateBpm"], ["restingHeartRateBpmSamples", "restingHeartRateBpm"], ["bloodOxygenPercentSamples", "bloodOxygenPercent"]]) {
+      const samples = day[samplesField];
+      if (samples?.length) day[field] = samples.reduce((sum, value) => sum + value, 0) / samples.length;
+      delete day[samplesField];
+    }
+    if (day.workouts.length > 100) day.workouts = day.workouts.slice(0, 100);
+    if (Object.keys(day).some(key => !["date", "source", "workouts"].includes(key)) || day.workouts.length) snapshots.push(day);
+  }
+  return snapshots;
+}
+
 async function saveHealthSnapshot(env, snapshot) {
   const now = new Date().toISOString();
   snapshot.updatedAt = now;
@@ -243,13 +343,16 @@ export default {
       }
       if (!authorized) return json({ error: "健康データ同期用の認証が必要です。" }, 401);
       const raw = await request.text();
-      if (raw.length > 32000) return json({ error: "Request too large" }, 413);
+      if (raw.length > 1000000) return json({ error: "Request too large" }, 413);
       let body;
       try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON" }, 400); }
       try {
-        const snapshot = sanitizeHealthSnapshot(body);
-        const saved = await saveHealthSnapshot(env, snapshot);
-        return json({ ok: true, ...saved }, 200);
+        const normalized = normalizeSyntropyExport(body);
+        const snapshots = normalized || [sanitizeHealthSnapshot(body)];
+        if (!snapshots.length || snapshots.length > 365) return json({ error: "一度に同期できるのは1〜365日分です。" }, 400);
+        const saved = [];
+        for (const input of snapshots) saved.push(await saveHealthSnapshot(env, normalized ? input : sanitizeHealthSnapshot(input)));
+        return json({ ok: true, saved: saved.length, dates: saved.map(item => item.date), savedAt: new Date().toISOString() }, 200);
       } catch (error) {
         return json({ error: error.message || "健康データを保存できませんでした。" }, 400);
       }
