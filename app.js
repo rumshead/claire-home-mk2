@@ -481,6 +481,141 @@
     }catch(error){setKnowledgeStatus("同期できませんでした："+error.message, false);}
     finally{button.disabled=false;button.textContent="記憶を同期する";}
   });
+  const HEALTH_DEVICE_TOKEN_KEY="claire-health-device-token-v1";
+  const HEALTH_CLOUD_ENABLED_KEY="claire-health-cloud-enabled-v1";
+  function healthCloudEndpoint(){return getKnowledgeConfig().endpoint;}
+  function setHealthCloudStatus(message,connected=false){
+    const status=$("healthCloudStatus"),pill=$("healthCloudPill");
+    if(status)status.textContent=message;
+    if(pill){pill.innerHTML="<i></i> "+(connected?"PRIVATE D1":"LOCAL ONLY");pill.classList.toggle("connected",connected);}
+  }
+  function mergeHealthRecord(existing,incoming){
+    const a=existing||{},b=incoming||{};
+    const aTime=Date.parse(a.updatedAt||0)||0,bTime=Date.parse(b.updatedAt||0)||0;
+    const newer=bTime>=aTime?b:a,older=newer===b?a:b;
+    const merged={...older,...newer,date:b.date||a.date};
+    for(const field of ["steps","walkingDistanceKm","cyclingDistanceKm","sleepHours","activeEnergyKcal","heartRateBpm","restingHeartRateBpm","bloodOxygenPercent","weightKg"]){
+      if(merged[field]===null||merged[field]===undefined)merged[field]=older[field]??null;
+    }
+    const workouts=new Map();
+    for(const w of [...(Array.isArray(a.workouts)?a.workouts:[]),...(Array.isArray(b.workouts)?b.workouts:[])])workouts.set((w.startTime||"")+"|"+(w.type||""),w);
+    merged.workouts=[...workouts.values()].slice(-100);
+    return merged;
+  }
+  function mergeHealthRecordsIntoLocal(remote){
+    let changed=false;
+    data.healthSnapshots=Array.isArray(data.healthSnapshots)?data.healthSnapshots:[];
+    for(const incoming of remote||[]){
+      if(!incoming||typeof incoming.date!=="string")continue;
+      const index=data.healthSnapshots.findIndex(item=>item.date===incoming.date);
+      if(index<0){data.healthSnapshots.push(incoming);changed=true;}
+      else{
+        const current=data.healthSnapshots[index],merged=mergeHealthRecord(current,incoming);
+        if(JSON.stringify(current)!==JSON.stringify(merged)){data.healthSnapshots[index]=merged;changed=true;}
+      }
+    }
+    data.healthSnapshots.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    data.healthSnapshots=data.healthSnapshots.slice(0,365);
+    if(changed)save();else renderHealth();
+    return changed;
+  }
+  async function healthCloudFetch(path,options={}){
+    const endpoint=healthCloudEndpoint();
+    if(!endpoint)throw Error("先にメモリー画面でWorker URLを保存してください。");
+    if(!getAuthToken())throw Error("先にメモリー画面で専用パスフレーズを使ってログインしてください。");
+    const response=await fetch(endpoint+path,{...options,credentials:"omit",headers:authHeaders(options.headers||{})});
+    const result=await response.json().catch(()=>({}));
+    if(response.status===401){clearAuthSession();throw Error("ログインの有効期限が切れました。再ログインしてください。");}
+    if(!response.ok)throw Error(result.error||"HTTP "+response.status);
+    return result;
+  }
+  async function pushHealthSnapshotsToCloud(snapshots,silent=true){
+    if(localStorage.getItem(HEALTH_CLOUD_ENABLED_KEY)!=="true"||!getAuthToken()||!healthCloudEndpoint())return 0;
+    const rows=(snapshots||[]).filter(x=>x&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    let uploaded=0;
+    for(let i=0;i<rows.length;i+=50){
+      const result=await healthCloudFetch("/health/snapshots",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({snapshots:rows.slice(i,i+50)})});
+      uploaded+=Number(result.saved)||0;
+    }
+    if(!silent)setHealthCloudStatus("健康データ "+uploaded+" 日分を非公開D1へ保存しました。",true);
+    return uploaded;
+  }
+  async function loadHealthFromCloud(silent=true){
+    if(localStorage.getItem(HEALTH_CLOUD_ENABLED_KEY)!=="true"||!getAuthToken()||!healthCloudEndpoint())return;
+    try{
+      const result=await healthCloudFetch("/health/snapshots");
+      mergeHealthRecordsIntoLocal(result.snapshots||[]);
+      setHealthCloudStatus("非公開D1と接続中 · "+(result.count||0)+" 日分を保存済み",true);
+    }catch(error){if(!silent)setHealthCloudStatus("クラウドから読み込めませんでした："+error.message,false);}
+  }
+  async function activateHealthCloud(){
+    const endpoint=healthCloudEndpoint();
+    if(!endpoint||!getAuthToken()){
+      setHealthCloudStatus("メモリー画面でWorker URLを保存し、専用パスフレーズでログインしてください。");
+      showView("memoryView");return;
+    }
+    const oldToken=localStorage.getItem(HEALTH_DEVICE_TOKEN_KEY)||"";
+    if(oldToken&&!confirm("iPhoneショートカット用トークンを再発行します。現在のショートカットに登録済みの古いトークンは使えなくなります。続けますか？"))return;
+    const button=$("healthCloudEnable");button.disabled=true;button.textContent="設定中…";
+    try{
+      const result=await healthCloudFetch("/health/device-token",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:"{}"});
+      if(!result.token)throw Error("トークンを受け取れませんでした。");
+      localStorage.setItem(HEALTH_DEVICE_TOKEN_KEY,result.token);
+      localStorage.setItem(HEALTH_CLOUD_ENABLED_KEY,"true");
+      $("healthDeviceToken").value=result.token;
+      const count=await pushHealthSnapshotsToCloud(data.healthSnapshots||[],true);
+      const remote=await healthCloudFetch("/health/snapshots");
+      mergeHealthRecordsIntoLocal(remote.snapshots||[]);
+      setHealthCloudStatus("自動同期を有効化しました · 既存 "+count+" 日分を保存 · D1合計 "+(remote.count||0)+" 日分",true);
+      notify("健康データの非公開同期を有効にしたよ");
+    }catch(error){setHealthCloudStatus("設定できませんでした："+error.message,false);}
+    finally{button.disabled=false;button.textContent="自動同期を有効にする／トークン再発行";}
+  }
+  async function syncHealthCloudNow(){
+    const button=$("healthCloudSyncNow");button.disabled=true;button.textContent="同期中…";
+    try{
+      const uploaded=await pushHealthSnapshotsToCloud(data.healthSnapshots||[],true);
+      const remote=await healthCloudFetch("/health/snapshots");
+      mergeHealthRecordsIntoLocal(remote.snapshots||[]);
+      setHealthCloudStatus("同期完了 · 送信 "+uploaded+" 日分 · クラウド "+(remote.count||0)+" 日分",true);
+      notify("健康データを同期したよ");
+    }catch(error){setHealthCloudStatus("同期できませんでした："+error.message,false);}
+    finally{button.disabled=false;button.textContent="今すぐ同期";}
+  }
+  async function revokeHealthCloud(){
+    if(!confirm("iPhoneショートカット用トークンを無効化します。これ以降の自動送信は停止します。D1に保存済みの健康記録は削除されません。続けますか？"))return;
+    try{
+      await healthCloudFetch("/health/device-token",{method:"DELETE"});
+      localStorage.removeItem(HEALTH_DEVICE_TOKEN_KEY);
+      localStorage.removeItem(HEALTH_CLOUD_ENABLED_KEY);
+      $("healthDeviceToken").value="";
+      setHealthCloudStatus("自動同期を停止しました。D1の保存済み記録は保持されています。",false);
+      notify("健康データの自動同期を停止したよ");
+    }catch(error){setHealthCloudStatus("停止できませんでした："+error.message,false);}
+  }
+  function initHealthCloudSettings(){
+    const token=localStorage.getItem(HEALTH_DEVICE_TOKEN_KEY)||"";
+    if($("healthDeviceToken"))$("healthDeviceToken").value=token;
+    const enabled=localStorage.getItem(HEALTH_CLOUD_ENABLED_KEY)==="true";
+    setHealthCloudStatus(enabled?"自動同期を設定済み。ログイン後にクラウド記録を読み込みます。":"健康記録は端末内のみ。自動同期を有効にすると非公開D1へ保存します。",enabled);
+    $("healthCloudEnable")?.addEventListener("click",activateHealthCloud);
+    $("healthCloudSyncNow")?.addEventListener("click",syncHealthCloudNow);
+    $("healthCloudRevoke")?.addEventListener("click",revokeHealthCloud);
+    $("healthDeviceTokenCopy")?.addEventListener("click",async()=>{
+      const value=localStorage.getItem(HEALTH_DEVICE_TOKEN_KEY)||"";
+      if(!value){setHealthCloudStatus("先に自動同期を有効にしてください。");return;}
+      try{await navigator.clipboard.writeText(value);notify("ショートカット用トークンをコピーしたよ");}
+      catch{setHealthCloudStatus("コピーできませんでした。トークン欄を長押ししてコピーしてください。",true);}
+    });
+    $("healthWorkerUrlCopy")?.addEventListener("click",async()=>{
+      const value=healthCloudEndpoint();
+      if(!value){setHealthCloudStatus("先にメモリー画面でWorker URLを保存してください。");return;}
+      try{await navigator.clipboard.writeText(value);notify("Worker URLをコピーしたよ");}
+      catch{setHealthCloudStatus("コピーできませんでした："+value,true);}
+    });
+    if(enabled&&getAuthToken())loadHealthFromCloud(true);
+  }
+
   function updateAuthUI(message){
     const session=getAuthSession(),badge=$("authStatus"),out=$("authMessage");
     if(badge){badge.textContent=session?"ログイン済み":"未ログイン";badge.classList.toggle("pending",!session);}
