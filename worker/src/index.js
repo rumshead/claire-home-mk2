@@ -162,7 +162,7 @@ function syntropyDateKey(value) {
 
 function normalizeSyntropyExport(body) {
   const root = body?.data && typeof body.data === "object" ? body.data : body;
-  if (!root || !Array.isArray(root.metrics)) return null;
+  if (!root || (!Array.isArray(root.metrics) && !Array.isArray(root.workouts))) return null;
   const days = new Map();
   const getDay = value => {
     const date = syntropyDateKey(value);
