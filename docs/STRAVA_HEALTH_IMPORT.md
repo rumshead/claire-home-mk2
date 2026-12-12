@@ -1,64 +1,46 @@
-# Apple Fitness / Health → CLAIRE HOME
+# Apple Health / Mi Fitness → CLAIRE HOME
 
-## Recommended route: Shortcuts handoff (local-only)
+## Current recommended setup
 
-The preferred low-friction route is an iPhone Personal Automation that runs when an Apple Watch workout ends. It uses the free **Actions** app's **Find Workout** action because Apple's built-in Health sample search does not expose workout records consistently across iOS versions.
+Use the in-app Japanese guide: [Health automation setup](../health-setup.html).
 
-- Actions app: https://apps.apple.com/jp/app/actions/id1586435171
-- Actions is free and requires iOS 26 or later. Launch it once after installing; if its actions do not appear in Shortcuts, restart the iPhone.
-- In Shortcuts, use **Find Workout** to get the latest workout, shape its fields into the JSON format below, URL-encode that JSON, and open the CLAIRE HOME handoff URL.
-- Create a Personal Automation for **Apple Watch → Workout → End** and set it to run immediately if iOS offers that option.
-- The automation requires a paired Apple Watch. Workouts recorded only by a third-party app may appear only if they are written to Apple Health.
+The current route is:
 
-### Handoff URL format
+1. Mi Fitness syncs supported health records to Apple Health.
+2. A user-created iPhone Shortcuts automation reads selected Apple Health samples.
+3. Shortcuts opens CLAIRE HOME with a URL fragment named `#health-sync=`.
+4. CLAIRE HOME removes the fragment and saves the daily snapshot in this browser's local storage.
 
-Open this URL with the JSON payload URL-encoded after the equals sign:
+No health records are sent to the Cloudflare Worker, Workers AI, GitHub, or an external API by this flow. The user must create the Shortcut and grant Health permissions once; an app or website cannot silently create that automation or grant those permissions.
 
-`https://rumshead.github.io/claire-home-mk2/#health-workout=%7B...%7D`
+## Supported daily fields
 
-Decoded payload shape:
+- `date`: local calendar date, `YYYY-MM-DD`
+- `steps`: steps
+- `walkingDistanceKm`: walking + running distance in km
+- `cyclingDistanceKm`: cycling distance in km
+- `sleepHours`: asleep duration in hours (exclude time in bed)
+- `activeEnergyKcal`: active energy in kcal
+- `heartRateBpm`: average heart rate in bpm
+- `restingHeartRateBpm`: resting heart rate in bpm
+- `bloodOxygenPercent`: blood oxygen percentage
+- `weightKg`: body mass in kg
+- `workouts`: optional array of workout records
 
-```json
-{
-  "date": "2026-12-03",
-  "workouts": [
-    {
-      "type": "Cycling",
-      "name": "Cycling",
-      "startTime": "2026-12-03T08:10:00+09:00",
-      "distanceKm": 6.0,
-      "durationMinutes": 25,
-      "activeEnergyKcal": 180,
-      "source": "Apple Health"
-    }
-  ]
-}
-```
+The receiver accepts JSON via `#health-sync=` and keeps compatibility with the legacy `#health-workout=` handoff. A health-sync payload may contain up to 20 workouts; the legacy workout handoff remains limited to five. Payloads are limited to 16 KB.
 
-The PWA reads the fragment locally, immediately removes it from the address bar/history, validates the payload, merges the workout by start time and type, and stores it in localStorage. The fragment is not sent to the Pages server. Each handoff can contain up to five workouts and is size-limited. Re-importing the same workout updates it instead of duplicating it.
+## Local storage and retention
 
-The exact field names exposed by Find Workout can vary by the installed Actions version. Map the available workout type, start date, duration, distance, active calories, and source into the schema above. Do not include GPS coordinates or health metrics that are not needed.
+Health snapshots are stored in the current browser's local storage for up to 365 days. The dashboard shows daily metrics, a seven-day average, and the latest seven workout rows. Health records are not synchronized to D1 and are not sent to Workers AI. The PWA's JSON export includes local health snapshots.
 
-## iPhone automation setup
+## Backfill
 
-1. Install **Actions** from the App Store and open it once.
-2. Open Shortcuts and create a shortcut named **Send Latest Workout to CLAIRE HOME**.
-3. Add Actions → **Find Workout**. Filter to the most recent workout (latest start date; limit 1).
-4. Build a Dictionary with the fields in the JSON example. Use the values returned by Find Workout; convert distance to kilometres and duration to minutes if needed.
-5. Convert the Dictionary to JSON, URL-encode the JSON text, and append it to the handoff URL above after `#health-workout=`.
-6. Add **Open URLs** to open the completed URL. Test the shortcut manually once.
-7. In Shortcuts → Automation → New Automation → Apple Watch → Workout → End, select the workout types to include, choose the shortcut, and choose **Run Immediately** if offered.
+For historical records, use the Apple Health app's **Export All Health Data** feature and import the resulting `export.xml` through the Health screen in CLAIRE HOME. The XML importer currently imports workout records; daily metric snapshots are populated by the Shortcut JSON handoff.
 
-If the Find Workout action exposes different field labels, inspect its output once and map the available fields. The app's action is documented as returning workout type, duration, source details, and metrics such as active calories and heart rate.
+## Limitations
 
-## Fallback: Apple Health XML export
-
-If the Actions workflow is unavailable or does not expose the required fields, use the Health app's **Export All Health Data** ZIP, extract it in Files, and select `export.xml` in CLAIRE HOME. This remains a manual full-export/import workflow.
-
-## Imported fields and privacy
-
-Activity type, start date, duration, distance, active energy and source are imported when present. The dashboard shows only the seven most recent workout rows. Raw GPS route files are not currently rendered.
-
-The handoff is local: the Shortcut opens the PWA with a URL fragment, and the PWA removes that fragment before saving. Health summaries remain in browser localStorage and are not sent to Workers AI, Cloudflare Worker, Google, or an external storage service by this feature. The Actions app's App Store privacy listing says it does not collect personal data; review its current listing before installing.
-
-No Strava API, subscription, paid Cloudflare feature, billing, database, or external storage is required. Automatic execution depends on iOS automation permissions and Apple Watch workout triggers; it is not guaranteed when the iPhone is locked or iOS restricts an automation.
+- The daily automation must be created and authorized on the iPhone by the owner.
+- iOS may restrict Health reads while the phone is locked; choose a time when the phone is normally unlocked.
+- Mi Fitness must have completed its sync to Apple Health before the Shortcut runs.
+- The Shortcut's exact action labels and sample units can vary by iOS version and Health settings. Verify the first imported values against the Health app.
+- Local browser storage does not automatically sync to other devices or to ChatGPT.
