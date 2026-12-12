@@ -244,7 +244,8 @@ function normalizeSyntropyExport(body) {
       delete day[samplesField];
     }
     if (day.workouts.length > 100) day.workouts = day.workouts.slice(0, 100);
-    if (Object.keys(day).some(key => !["date", "source", "workouts"].includes(key)) || day.workouts.length) snapshots.push(day);
+    if (!day.workouts.length) delete day.workouts;
+    if (Object.keys(day).some(key => !["date", "source"].includes(key))) snapshots.push(day);
   }
   return snapshots;
 }
@@ -351,7 +352,7 @@ export default {
         const snapshots = normalized || [sanitizeHealthSnapshot(body)];
         if (!snapshots.length || snapshots.length > 365) return json({ error: "一度に同期できるのは1〜365日分です。" }, 400);
         const saved = [];
-        for (const input of snapshots) saved.push(await saveHealthSnapshot(env, normalized ? input : sanitizeHealthSnapshot(input)));
+        for (const input of snapshots) saved.push(await saveHealthSnapshot(env, sanitizeHealthSnapshot(input)));
         return json({ ok: true, saved: saved.length, dates: saved.map(item => item.date), savedAt: new Date().toISOString() }, 200);
       } catch (error) {
         return json({ error: error.message || "健康データを保存できませんでした。" }, 400);
