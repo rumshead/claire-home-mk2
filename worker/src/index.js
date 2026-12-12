@@ -101,6 +101,65 @@ function clearLoginFailures(request) {
   loginAttempts.delete(clientKey(request));
 }
 
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function newHealthDeviceToken() {
+  return "ch_health_" + bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+function sanitizeHealthSnapshot(input) {
+  const source = input?.data && typeof input.data === "object" ? input.data : input;
+  if (!source || typeof source !== "object" || Array.isArray(source)) throw new Error("Invalid health snapshot");
+  const date = String(source.date || "");
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(Date.parse(date + "T00:00:00Z"))) throw new Error("日付はYYYY-MM-DD形式で指定してください。");
+  const output = { date, updatedAt: new Date().toISOString(), source: "Apple Health / Mi Fitness" };
+  const ranges = {
+    steps: [0, 200000], walkingDistanceKm: [0, 300], cyclingDistanceKm: [0, 500],
+    sleepHours: [0, 24], activeEnergyKcal: [0, 10000], heartRateBpm: [20, 250],
+    restingHeartRateBpm: [20, 200], bloodOxygenPercent: [50, 100], weightKg: [1, 500]
+  };
+  for (const [field, [min, max]] of Object.entries(ranges)) {
+    if (source[field] === undefined || source[field] === null || source[field] === "") continue;
+    const value = Number(source[field]);
+    if (!Number.isFinite(value) || value < min || value > max) throw new Error("Invalid value for " + field);
+    output[field] = value;
+  }
+  if (Array.isArray(source.workouts) && source.workouts.length) {
+    if (source.workouts.length > 100) throw new Error("ワークアウトは100件以内にしてください。");
+    output.workouts = source.workouts.slice(0, 100).map(workout => {
+      const item = {
+        type: String(workout?.type || "Workout").slice(0, 40),
+        name: String(workout?.name || workout?.type || "Workout").slice(0, 80),
+        startTime: String(workout?.startTime || workout?.startDate || "").slice(0, 40),
+        source: "Apple Health / Mi Fitness"
+      };
+      for (const [field, max] of [["distanceKm", 1000], ["durationMinutes", 1440], ["activeEnergyKcal", 10000]]) {
+        if (workout?.[field] === undefined || workout?.[field] === null || workout?.[field] === "") continue;
+        const value = Number(workout[field]);
+        if (!Number.isFinite(value) || value < 0 || value > max) throw new Error("Invalid workout " + field);
+        item[field] = value;
+      }
+      return item;
+    });
+  }
+  if (!Object.keys(ranges).some(field => output[field] !== undefined) && !output.workouts?.length) throw new Error("読み込める健康データがありません。");
+  return output;
+}
+
+async function saveHealthSnapshot(env, snapshot) {
+  const now = new Date().toISOString();
+  snapshot.updatedAt = now;
+  const payload = JSON.stringify(snapshot);
+  await env.DB.prepare(
+    "INSERT INTO health_snapshots (date, payload_json, updated_at) VALUES (?, ?, ?) " +
+    "ON CONFLICT(date) DO UPDATE SET payload_json = json_patch(health_snapshots.payload_json, excluded.payload_json), updated_at = excluded.updated_at"
+  ).bind(snapshot.date, payload, now).run();
+  return { date: snapshot.date, updatedAt: now };
+}
+
 async function issueSession(env) {
   const key = await signingKey(env);
   if (!key) throw new Error("SESSION_SIGNING_KEY is not configured");
@@ -167,6 +226,35 @@ export default {
       }
     }
 
+    if (url.pathname === "/health/sync" && request.method === "POST") {
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "D1 database is not configured", code: "D1_NOT_CONFIGURED" }, 503);
+      const auth = request.headers.get("Authorization") || "";
+      const bearer = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+      let authorized = await verifySession(request, env);
+      if (!authorized && bearer.startsWith("ch_health_")) {
+        try {
+          const tokenHash = await sha256Hex(bearer);
+          const device = await env.DB.prepare("SELECT token_hash FROM health_devices WHERE token_hash = ? AND revoked_at IS NULL").bind(tokenHash).first();
+          authorized = Boolean(device);
+          if (authorized) await env.DB.prepare("UPDATE health_devices SET last_used_at = ? WHERE token_hash = ?").bind(new Date().toISOString(), tokenHash).run();
+        } catch {
+          return json({ error: "健康データ同期の初期化が必要です。Cloudflare D1へhealth migrationを適用してください。", code: "D1_MIGRATION_REQUIRED" }, 503);
+        }
+      }
+      if (!authorized) return json({ error: "健康データ同期用の認証が必要です。" }, 401);
+      const raw = await request.text();
+      if (raw.length > 32000) return json({ error: "Request too large" }, 413);
+      let body;
+      try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON" }, 400); }
+      try {
+        const snapshot = sanitizeHealthSnapshot(body);
+        const saved = await saveHealthSnapshot(env, snapshot);
+        return json({ ok: true, ...saved }, 200);
+      } catch (error) {
+        return json({ error: error.message || "健康データを保存できませんでした。" }, 400);
+      }
+    }
+
     if (!(await verifySession(request, env))) {
       return json({ error: "認証が必要です。CLAIRE HOMEからログインしてください。" }, 401);
     }
@@ -178,6 +266,64 @@ export default {
 
     // Private knowledge store — Cloudflare D1 (Workers Free compatible).
     // No user data is stored in the public GitHub repository.
+    if (url.pathname === "/health/device-token" && request.method === "POST") {
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "D1 database is not configured", code: "D1_NOT_CONFIGURED" }, 503);
+      try {
+        const token = newHealthDeviceToken();
+        const tokenHash = await sha256Hex(token);
+        const now = new Date().toISOString();
+        await env.DB.batch([
+          env.DB.prepare("UPDATE health_devices SET revoked_at = ? WHERE revoked_at IS NULL").bind(now),
+          env.DB.prepare("INSERT INTO health_devices (token_hash, name, created_at, last_used_at, revoked_at) VALUES (?, ?, ?, NULL, NULL)").bind(tokenHash, "iPhone Shortcuts", now)
+        ]);
+        return json({ ok: true, token, createdAt: now, scope: "health:write" }, 200);
+      } catch {
+        return json({ error: "健康データ用トークンを発行できませんでした。D1 migrationの適用状態を確認してください。" }, 503);
+      }
+    }
+
+    if (url.pathname === "/health/device-token" && request.method === "DELETE") {
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "D1 database is not configured" }, 503);
+      try {
+        const now = new Date().toISOString();
+        await env.DB.prepare("UPDATE health_devices SET revoked_at = ? WHERE revoked_at IS NULL").bind(now).run();
+        return json({ ok: true, revokedAt: now }, 200);
+      } catch {
+        return json({ error: "健康データ用トークンを無効化できませんでした。" }, 503);
+      }
+    }
+
+    if (url.pathname === "/health/snapshots" && request.method === "GET") {
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "D1 database is not configured" }, 503);
+      try {
+        const from = url.searchParams.get("from") || new Date(Date.now() - 364 * 86400000).toISOString().slice(0, 10);
+        const to = url.searchParams.get("to") || new Date().toISOString().slice(0, 10);
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) return json({ error: "Invalid date range" }, 400);
+        const result = await env.DB.prepare("SELECT payload_json FROM health_snapshots WHERE date >= ? AND date <= ? ORDER BY date DESC LIMIT 365").bind(from, to).all();
+        const snapshots = (result.results || []).map(row => { try { return JSON.parse(row.payload_json); } catch { return null; } }).filter(Boolean);
+        return json({ ok: true, snapshots, count: snapshots.length, fetchedAt: new Date().toISOString() }, 200);
+      } catch {
+        return json({ error: "健康データを読み込めませんでした。D1 migrationの適用状態を確認してください。" }, 503);
+      }
+    }
+
+    if (url.pathname === "/health/snapshots" && request.method === "POST") {
+      if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "D1 database is not configured" }, 503);
+      const raw = await request.text();
+      if (raw.length > 256000) return json({ error: "Request too large" }, 413);
+      let body;
+      try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON" }, 400); }
+      const inputs = Array.isArray(body.snapshots) ? body.snapshots : [body.snapshot || body];
+      if (!inputs.length || inputs.length > 50) return json({ error: "一度に同期できるのは1〜50日分です。" }, 400);
+      try {
+        const saved = [];
+        for (const input of inputs) saved.push(await saveHealthSnapshot(env, sanitizeHealthSnapshot(input)));
+        return json({ ok: true, saved: saved.length, dates: saved.map(item => item.date), savedAt: new Date().toISOString() }, 200);
+      } catch (error) {
+        return json({ error: error.message || "健康データを保存できませんでした。" }, 400);
+      }
+    }
+
     if (url.pathname.startsWith("/knowledge/")) {
       if (!env.DB || typeof env.DB.prepare !== "function") {
         return json({ error: "非公開データベースがまだ接続されていません。Cloudflare D1を作成し、WorkerにDB bindingを設定してください。", code: "D1_NOT_CONFIGURED" }, 503);
