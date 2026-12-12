@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Health Sync Setup · CLAIRE HOME</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#172638;--line:#ffffff18;--text:#edf1f5;--muted:#aeb9c7;--gold:#e8c98e}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#142235,var(--bg) 55%);color:var(--text);font:15px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}.wrap{max-width:760px;margin:auto;padding:28px 18px 60px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.16em}h1{font:500 30px/1.35 Georgia,serif;margin:8px 0 18px}h2{font-size:18px;margin:28px 0 10px;color:var(--gold)}p,li{color:#d0d8e2}.panel{background:#172638cc;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.notice{border-color:#d9b87855;background:#d9b8780b}.muted,small{color:var(--muted)}ol,ul{padding-left:1.4em}li{margin:7px 0}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}code{color:var(--gold);overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1420;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12px;color:#dce5ee}.button{display:inline-block;margin:7px 7px 0 0;padding:10px 14px;border:1px solid #d9b87866;border-radius:9px;color:var(--gold);text-decoration:none}.back{color:var(--gold);text-decoration:none}strong{color:#fff}.step{font-weight:700;color:var(--gold)}@media(max-width:480px){.wrap{padding:20px 13px 45px}h1{font-size:26px}}
+</style>
+</head>
+<body><main class="wrap">
+<a class="back" href="./index.html">← CLAIRE HOMEに戻る</a>
+<p class="eyebrow">CLAIRE HOME · HEALTH</p>
+<h1>ヘルスケア自動取り込み</h1>
+<p>Mi FitnessからAppleヘルスケアへ同期されたデータを、iPhone標準の「ショートカット」で定期的にCLAIRE HOMEへ取り込みます。</p>
+<section class="panel notice">
+<strong>プライバシーについて</strong>
+<p>この方式はURLのフラグメント（#以降）を使って、iPhone内でデータを受け渡します。健康データをCloudflare Worker、Workers AI、GitHub、外部APIへ送信しません。CLAIRE HOMEを開いた後、受け渡し情報はURLから消去され、データはこのブラウザのローカル保存領域に記録されます。</p>
+<p class="muted">このため、別の端末とは自動共有されません。また、ChatGPT本体へ健康データが自動転送されるわけではありません。</p>
+</section>
+<h2>最初に一度だけ行う設定</h2>
+<p>Appleの仕様上、アプリ側からショートカットを無断作成したり、ヘルスケアのアクセス許可を代わりに承認したりすることはできません。最初のショートカットと自動化だけ、iPhoneで設定してください。</p>
+<ol>
+<li>iPhoneの「ショートカット」を開き、<strong>＋</strong>から新規ショートカットを作成。名前を <strong>CLAIRE健康同期</strong> にします。</li>
+<li><strong>日付</strong>アクションで現在の日付を取得し、「日付をフォーマット」で <code>yyyy-MM-dd</code> にします。</li>
+<li><strong>ヘルスケアサンプルを検索（Find Health Samples）</strong>を追加し、種類を選んで「開始日：今日」「グループ化：日」「開始日の新しい順」にします。日単位の集計が返る項目は、先頭のサンプルを使い「ヘルスケアサンプルの詳細を取得（Get Details of Health Sample）」で値を取り出します。</li>
+<li>同じ処理を必要な項目ごとに追加します。最初は歩数・歩行＋ランニング距離・自転車距離・アクティブカロリーを設定してください。距離はkmに統一します。</li>
+<li>心拍数・安静時心拍数・血中酸素は、今日のサンプルを検索して「統計を計算（Calculate Statistics）」で平均値を取得します。体重は最新のBody Massサンプルを1件取得します。</li>
+<li>睡眠は種類「Sleep」を検索し、昨夜にかかる期間（昨日の夕方から今日の午前など）を対象にします。「Asleep（睡眠）」のDurationを合計し、秒数を3,600で割って時間にします。「In Bed（ベッドにいる）」は睡眠時間に含めません。</li>
+<li><strong>テキスト</strong>アクションで下のJSONひな形を作り、角括弧の項目を各アクションのマジック変数に置き換えます。値は文字列として囲んでください。取得できない項目は空欄のままで構いません。</li>
+<li><strong>URLエンコード</strong>でJSON全体をエンコードし、次のURLの <code>=</code> の後ろに連結して「URLを開く（Open URLs）」で開きます。初回はヘルスケアへの読み取り許可を求められるので、必要な項目を許可してください。</li>
+</ol>
+<h2>JSONひな形</h2>
+<pre>{
+  "date": "[日付 yyyy-MM-dd]",
+  "steps": "[歩数]",
+  "walkingDistanceKm": "[歩行＋ランニング距離 km]",
+  "cyclingDistanceKm": "[自転車距離 km]",
+  "sleepHours": "[睡眠時間]",
+  "activeEnergyKcal": "[アクティブカロリー kcal]",
+  "heartRateBpm": "[心拍数の平均 bpm]",
+  "restingHeartRateBpm": "[安静時心拍数 bpm]",
+  "bloodOxygenPercent": "[血中酸素の平均 %]",
+  "weightKg": "[体重 kg]"
+}</pre>
+<p>ひな形の項目名は変更しないでください。距離・睡眠時間・体重・心拍数などは、指定した単位に変換してから渡します。歩数などの数値はカンマ区切りにせず、数字だけにしてください。</p>
+<pre>https://rumshead.github.io/claire-home-mk2/#health-sync=[URLエンコードしたJSON]</pre>
+<h2>毎日の自動実行</h2>
+<ol>
+<li>ショートカットアプリの「オートメーション」→「＋」→「時刻」を選びます。</li>
+<li>毎日、iPhoneを操作している時間を選びます（例：23:00）。</li>
+<li>実行するショートカットに <strong>CLAIRE健康同期</strong> を指定します。</li>
+<li>「すぐに実行／実行前に尋ねない」を選びます。初回は手動でショートカットを一度実行し、許可とデータの受け渡しを確認してください。</li>
+</ol>
+<p class="muted">iOSがロック中のヘルスケア読み取りを制限した場合や、Mi Fitnessからの同期がまだ完了していない場合、その日の取り込みに失敗することがあります。毎日必ず成功する保証はないため、初回テストと定期的な確認をおすすめします。</p>
+<h2>取り込み後</h2>
+<p>CLAIRE HOMEのHEALTH画面に日次データが表示されます。日次スナップショットは最大365日分保持し、直近7日平均と最新7件のワークアウトを表示します。既存のAppleヘルスケアXML／JSONファイル取り込みも引き続き利用できます。</p>
+<p><a class="button" href="./index.html">CLAIRE HOMEへ戻る</a><a class="button" href="https://support.apple.com/guide/shortcuts/intro-to-find-and-filter-actions-apd3c845e881/ios" target="_blank" rel="noopener">Apple公式：検索アクション</a><a class="button" href="https://support.apple.com/guide/shortcuts/add-automations-apdfbdbd7123/ios" target="_blank" rel="noopener">Apple公式：自動化</a></p>
+</main></body></html>
