@@ -14,14 +14,14 @@
 <a class="back" href="./index.html">← CLAIRE HOMEに戻る</a>
 <p class="eyebrow">CLAIRE HOME · HEALTH</p>
 <h1>ヘルスケア自動取り込み</h1>
-<p>Mi FitnessからAppleヘルスケアへ同期されたデータを、iPhone標準の「ショートカット」で定期的にCLAIRE HOMEへ取り込みます。</p>
+<p>Mi FitnessからAppleヘルスケアへ同期されたデータを、iPhone標準の「ショートカット」で定期的に読み出す方法を案内します。</p>
 <section class="panel notice">
 <strong>プライバシーについて</strong>
-<p>この方式はURLのフラグメント（#以降）を使って、iPhone内でデータを受け渡します。健康データをCloudflare Worker、Workers AI、GitHub、外部APIへ送信しません。CLAIRE HOMEを開いた後、受け渡し情報はURLから消去され、データはこのブラウザのローカル保存領域に記録されます。</p>
+<p>この方式はURLのフラグメント（#以降）を使って、iPhone内でデータを受け渡します。健康データをCloudflare Worker、Workers AI、GitHub、外部APIへ送信しません。CLAIRE HOMEを開いた後、受け渡し情報はURLから消去され、データはSafariのローカル保存領域に記録されます。</p><p><strong>重要：ホーム画面に追加したCLAIRE HOME（Webアプリ版）を使っている場合、このローカル方式はそのアプリには同期されません。</strong> iOSではホーム画面WebアプリとSafariのlocalStorageが別々です。ショートカットの「URLを開く」は通常Safariを開くため、データはSafari側に保存されます。インストール済みCLAIRE HOMEへ完全自動で反映させるには、非公開D1へのクラウド同期機能が必要です。</p>
 <p class="muted">このため、別の端末とは自動共有されません。また、ChatGPT本体へ健康データが自動転送されるわけではありません。</p>
 </section>
 <h2>最初に一度だけ行う設定</h2>
-<p>Appleの仕様上、アプリ側からショートカットを無断作成したり、ヘルスケアのアクセス許可を代わりに承認したりすることはできません。最初のショートカットと自動化だけ、iPhoneで設定してください。</p>
+<p>Appleの仕様上、アプリ側からショートカットを無断作成したり、ヘルスケアのアクセス許可を代わりに承認したりすることはできません。以下の設定はSafari版CLAIRE HOMEを使う場合のローカル方式です。ホーム画面Webアプリ版を使い続ける場合は、先にクラウド同期方式を選ぶ必要があります。</p>
 <ol>
 <li>iPhoneの「ショートカット」を開き、<strong>＋</strong>から新規ショートカットを作成。名前を <strong>CLAIRE健康同期</strong> にします。</li>
 <li><strong>日付</strong>アクションで現在の日付を取得し、「日付をフォーマット」で <code>yyyy-MM-dd</code> にします。</li>
@@ -56,6 +56,6 @@
 </ol>
 <p class="muted">iOSがロック中のヘルスケア読み取りを制限した場合や、Mi Fitnessからの同期がまだ完了していない場合、その日の取り込みに失敗することがあります。毎日必ず成功する保証はないため、初回テストと定期的な確認をおすすめします。</p>
 <h2>取り込み後</h2>
-<p>CLAIRE HOMEのHEALTH画面に日次データが表示されます。日次スナップショットは最大365日分保持し、直近7日平均と最新7件のワークアウトを表示します。既存のAppleヘルスケアXML／JSONファイル取り込みも引き続き利用できます。</p>
+<p>CLAIRE HOMEのHEALTH画面に日次データが表示されます。日次スナップショットは取り込み先のブラウザで最大365日分保持し、直近7日平均と最新7件のワークアウトを表示します。既存のAppleヘルスケアXML／JSONファイル取り込みも引き続き利用できます。</p>
 <p><a class="button" href="./index.html">CLAIRE HOMEへ戻る</a><a class="button" href="https://support.apple.com/guide/shortcuts/intro-to-find-and-filter-actions-apd3c845e881/ios" target="_blank" rel="noopener">Apple公式：検索アクション</a><a class="button" href="https://support.apple.com/guide/shortcuts/add-automations-apdfbdbd7123/ios" target="_blank" rel="noopener">Apple公式：自動化</a></p>
 </main></body></html>
