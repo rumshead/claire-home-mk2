@@ -12,50 +12,60 @@
 </head>
 <body><main class="wrap">
 <a class="back" href="./index.html">← CLAIRE HOMEに戻る</a>
-<p class="eyebrow">CLAIRE HOME · HEALTH</p>
-<h1>ヘルスケア自動取り込み</h1>
-<p>Mi FitnessからAppleヘルスケアへ同期されたデータを、iPhone標準の「ショートカット」で定期的に読み出す方法を案内します。</p>
+<p class="eyebrow">CLAIRE HOME · PRIVATE HEALTH SYNC</p>
+<h1>健康データの自動同期</h1>
+<p>Mi Fitness → Appleヘルスケア → Syntropy → CLAIRE HOME専用の非公開D1、という経路で毎日の健康記録を自動保存します。</p>
 <section class="panel notice">
-<strong>プライバシーについて</strong>
-<p>この方式はURLのフラグメント（#以降）を使って、iPhone内でデータを受け渡します。健康データをCloudflare Worker、Workers AI、GitHub、外部APIへ送信しません。CLAIRE HOMEを開いた後、受け渡し情報はURLから消去され、データはSafariのローカル保存領域に記録されます。</p><p><strong>重要：ホーム画面に追加したCLAIRE HOME（Webアプリ版）を使っている場合、このローカル方式はそのアプリには同期されません。</strong> iOSではホーム画面WebアプリとSafariのlocalStorageが別々です。ショートカットの「URLを開く」は通常Safariを開くため、データはSafari側に保存されます。インストール済みCLAIRE HOMEへ完全自動で反映させるには、非公開D1へのクラウド同期機能が必要です。</p>
-<p class="muted">このため、別の端末とは自動共有されません。また、ChatGPT本体へ健康データが自動転送されるわけではありません。</p>
+<strong>プライバシーと料金</strong>
+<ul>
+<li>保存先は、しょうたクン専用の非公開Cloudflare D1。</li>
+<li>専用トークンは健康データの書き込みだけに使え、メモリーや他のデータにはアクセスできません。</li>
+<li>健康データはWorkers AIへ自動送信しません。</li>
+<li>Mi Fitness、Appleヘルスケア、Syntropy、Cloudflareは無料の範囲で使います。有料プランへの切替は行いません。</li>
+<li>SyntropyはiPhoneから指定したWebhookへ直接送信する方式。Syntropyのアカウント登録は不要です。</li>
+</ul>
 </section>
-<h2>最初に一度だけ行う設定</h2>
-<p>Appleの仕様上、アプリ側からショートカットを無断作成したり、ヘルスケアのアクセス許可を代わりに承認したりすることはできません。以下の設定はSafari版CLAIRE HOMEを使う場合のローカル方式です。ホーム画面Webアプリ版を使い続ける場合は、先にクラウド同期方式を選ぶ必要があります。</p>
+<h2>1. iPhone側の準備</h2>
+<p><a class="button" href="https://apps.apple.com/jp/app/syntropy-health-export-sync/id6817550646">SyntropyをApp Storeで開く</a></p>
+<p>「Syntropy: Health Export &amp; Sync」は日本のApp Storeで無料配信されているiPhoneアプリです。iOS 17以降が必要で、アプリの表示言語は英語です。Appleヘルスケアの読み取り許可を求められたら、同期したい項目を許可してください。</p>
+<h2>2. CLAIRE HOMEで同期トークンを発行</h2>
 <ol>
-<li>iPhoneの「ショートカット」を開き、<strong>＋</strong>から新規ショートカットを作成。名前を <strong>CLAIRE健康同期</strong> にします。</li>
-<li><strong>日付</strong>アクションで現在の日付を取得し、「日付をフォーマット」で <code>yyyy-MM-dd</code> にします。</li>
-<li><strong>ヘルスケアサンプルを検索（Find Health Samples）</strong>を追加し、種類を選んで「開始日：今日」「グループ化：日」「開始日の新しい順」にします。日単位の集計が返る項目は、先頭のサンプルを使い「ヘルスケアサンプルの詳細を取得（Get Details of Health Sample）」で値を取り出します。</li>
-<li>同じ処理を必要な項目ごとに追加します。最初は歩数・歩行＋ランニング距離・自転車距離・アクティブカロリーを設定してください。距離はkmに統一します。</li>
-<li>心拍数・安静時心拍数・血中酸素は、今日のサンプルを検索して「統計を計算（Calculate Statistics）」で平均値を取得します。体重は最新のBody Massサンプルを1件取得します。</li>
-<li>睡眠は種類「Sleep」を検索し、昨夜にかかる期間（昨日の夕方から今日の午前など）を対象にします。「Asleep（睡眠）」のDurationを合計し、秒数を3,600で割って時間にします。「In Bed（ベッドにいる）」は睡眠時間に含めません。</li>
-<li><strong>テキスト</strong>アクションで下のJSONひな形を作り、角括弧の項目を各アクションのマジック変数に置き換えます。値は文字列として囲んでください。取得できない項目は空欄のままで構いません。</li>
-<li><strong>URLエンコード</strong>でJSON全体をエンコードし、次のURLの <code>=</code> の後ろに連結して「URLを開く（Open URLs）」で開きます。初回はヘルスケアへの読み取り許可を求められるので、必要な項目を許可してください。</li>
+<li>CLAIRE HOMEの「Health」画面を開きます。</li>
+<li>「自動同期を有効にする」を押します。</li>
+<li>Worker URLと専用パスフレーズが未設定・未ログインなら、「Memory」画面で既存のWorker URLを保存してログインします。その後、Healthへ戻ってもう一度実行してください。</li>
+<li>発行されたトークンを「トークンをコピー」でコピーします。これは一度だけ表示・再発行できる秘密情報です。人に共有しないでください。</li>
+<li>同じ画面の「Worker URLをコピー」でWorkerのURLもコピーします。</li>
 </ol>
-<h2>JSONひな形</h2>
-<pre>{
-  "date": "[日付 yyyy-MM-dd]",
-  "steps": "[歩数]",
-  "walkingDistanceKm": "[歩行＋ランニング距離 km]",
-  "cyclingDistanceKm": "[自転車距離 km]",
-  "sleepHours": "[睡眠時間]",
-  "activeEnergyKcal": "[アクティブカロリー kcal]",
-  "heartRateBpm": "[心拍数の平均 bpm]",
-  "restingHeartRateBpm": "[安静時心拍数 bpm]",
-  "bloodOxygenPercent": "[血中酸素の平均 %]",
-  "weightKg": "[体重 kg]"
-}</pre>
-<p>ひな形の項目名は変更しないでください。距離・睡眠時間・体重・心拍数などは、指定した単位に変換してから渡します。歩数などの数値はカンマ区切りにせず、数字だけにしてください。</p>
-<pre>https://rumshead.github.io/claire-home-mk2/#health-sync=[URLエンコードしたJSON]</pre>
-<h2>毎日の自動実行</h2>
+<p>トークンを再発行すると以前のトークンは無効になります。あとから再発行した場合は、Syntropy側のヘッダーも新しい値に更新してください。</p>
+<h2>3. SyntropyでWebhookを設定</h2>
 <ol>
-<li>ショートカットアプリの「オートメーション」→「＋」→「時刻」を選びます。</li>
-<li>毎日、iPhoneを操作している時間を選びます（例：23:00）。</li>
-<li>実行するショートカットに <strong>CLAIRE健康同期</strong> を指定します。</li>
-<li>「すぐに実行／実行前に尋ねない」を選びます。初回は手動でショートカットを一度実行し、許可とデータの受け渡しを確認してください。</li>
+<li>Syntropyを開き、Apple Healthのデータ読み取りを許可します。</li>
+<li>Automations（自動化）から新しい自動化を追加し、送信先にREST API / Webhookを選びます。</li>
+<li>HTTP methodを <code>POST</code> にします。</li>
+<li>URLには、コピーしたWorker URLの末尾に <code>/health/sync</code> を付けます。</li>
+<li>Headerを2つ追加します。</li>
 </ol>
-<p class="muted">iOSがロック中のヘルスケア読み取りを制限した場合や、Mi Fitnessからの同期がまだ完了していない場合、その日の取り込みに失敗することがあります。毎日必ず成功する保証はないため、初回テストと定期的な確認をおすすめします。</p>
-<h2>取り込み後</h2>
-<p>CLAIRE HOMEのHEALTH画面に日次データが表示されます。日次スナップショットは取り込み先のブラウザで最大365日分保持し、直近7日平均と最新7件のワークアウトを表示します。既存のAppleヘルスケアXML／JSONファイル取り込みも引き続き利用できます。</p>
-<p><a class="button" href="./index.html">CLAIRE HOMEへ戻る</a><a class="button" href="https://support.apple.com/guide/shortcuts/intro-to-find-and-filter-actions-apd3c845e881/ios" target="_blank" rel="noopener">Apple公式：検索アクション</a><a class="button" href="https://support.apple.com/guide/shortcuts/add-automations-apdfbdbd7123/ios" target="_blank" rel="noopener">Apple公式：自動化</a></p>
+<pre>Authorization: Bearer ここにコピーした専用トークン
+Content-Type: application/json</pre>
+<ol start="6">
+<li>Formatは <code>JSON</code>、Groupingは <code>Day</code>（日ごと）を選びます。CSVではなくJSONを使ってください。</li>
+<li>データ項目は、歩数、歩行＋ランニング距離、自転車距離、アクティブエネルギー、心拍数、安静時心拍数、血中酸素、体重、睡眠分析、ワークアウトを選びます。</li>
+<li>Date rangeは直近7日間などのローリング期間にします。過去数日分も一緒に送ることで、iPhoneが一時的に同期できなかった日の補完に役立ちます。</li>
+<li>Scheduleは1日1回を目安に設定します。Mi FitnessからAppleヘルスケアへの同期が済んだ後の時刻がよいので、まずは夜間などiPhoneを使う時間帯を選んでください。</li>
+<li>自動化を保存して有効にします。</li>
+</ol>
+<section class="panel">
+<strong>受信するデータ</strong>
+<p>CLAIRE HOMEはSyntropyのJSONから、日付ごとの歩数・距離・活動エネルギー・心拍・血中酸素・体重・睡眠時間・ワークアウトだけを抽出します。GPSルート、心電図、症状、服薬、その他の医療情報は取り込みません。</p>
+</section>
+<h2>4. 動作確認</h2>
+<ol>
+<li>Syntropyの自動化画面から手動実行できる場合は一度実行し、成功レスポンス（HTTP 200）を確認します。</li>
+<li>CLAIRE HOMEに戻り、Health画面の「今すぐ同期」を押します。</li>
+<li>「非公開D1」と日数が表示されれば、クラウド保存と読み込みができています。</li>
+</ol>
+<p class="muted">iOSのバックグラウンド実行やMi Fitnessの同期タイミングによって、予定時刻どおりに送信されないことがあります。SyntropyはiOSが許可したタイミングで実行し、次にアプリを開いたときに追いつく方式です。数値はAppleヘルスケアと照合してください。</p>
+<h2>保存と管理</h2>
+<p>CLAIRE HOMEを開くと、ログイン済みの場合はD1から直近365日分を読み込みます。手動のXML／JSON取り込みも引き続き利用できます。自動同期を停止しても、すでにD1に保存された健康記録は削除されません。削除が必要な場合は別途明示的に行います。</p>
+<p><a class="button" href="./index.html">CLAIRE HOMEへ戻る</a><a class="button" href="https://support.apple.com/guide/health/welcome/ios">Appleヘルスケアの案内</a></p>
 </main></body></html>
