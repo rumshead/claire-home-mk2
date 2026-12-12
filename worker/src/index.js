@@ -115,7 +115,7 @@ function sanitizeHealthSnapshot(input) {
   if (!source || typeof source !== "object" || Array.isArray(source)) throw new Error("Invalid health snapshot");
   const date = String(source.date || "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date + "T00:00:00Z"))) throw new Error("日付はYYYY-MM-DD形式で指定してください。");
-  const output = { date, updatedAt: new Date().toISOString(), source: "Apple Health / Mi Fitness" };
+  const output = { date, updatedAt: new Date().toISOString(), source: "Apple Health / Syntropy" };
   const ranges = {
     steps: [0, 200000], walkingDistanceKm: [0, 300], cyclingDistanceKm: [0, 500],
     sleepHours: [0, 24], activeEnergyKcal: [0, 10000], heartRateBpm: [20, 250],
@@ -204,7 +204,7 @@ function normalizeSyntropyExport(body) {
         day[field + "Samples"].push(value);
       } else if (["oxygen_saturation", "blood_oxygen", "blood_oxygen_saturation"].includes(name) && value !== null) {
         day.bloodOxygenPercentSamples = day.bloodOxygenPercentSamples || [];
-        day.bloodOxygenPercentSamples.push(value * (String(unit).includes("%") ? 1 : 100));
+        day.bloodOxygenPercentSamples.push(value <= 1 ? value * 100 : value);
       } else if (["body_mass", "body_weight", "weight"].includes(name) && value !== null) {
         day.weightKg = value * unitFactor(unit, "weight");
       } else if (name === "sleep_analysis") {
