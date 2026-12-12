@@ -33,8 +33,8 @@ A personal-space PWA for daily life, health, food discoveries, personal projects
 ## Current infrastructure status
 - Cloudflare Worker: `claire-home-mk2`
 - D1 database: `claire-home-memory`
-- D1 schema: `worker/migrations/0001_knowledge_store.sql`
-- The owner has confirmed successful authenticated memory synchronization after creating the D1 database, applying the migration, and adding the `DB` binding in the Cloudflare dashboard.
+- D1 schema: `worker/migrations/0001_knowledge_store.sql` plus `worker/migrations/0002_health_sync.sql` for private health snapshots and scoped write-only webhook tokens.
+- The owner has confirmed successful authenticated memory synchronization after creating the D1 database, applying the initial migration, and adding the `DB` binding in the Cloudflare dashboard. Apply migration `0002_health_sync.sql` before enabling the health webhook.
 - The Worker dashboard binding is authoritative for the currently deployed service. The commented Wrangler template intentionally contains no database ID; do not deploy from Wrangler until a valid binding configuration is supplied locally.
 
 ## Deploy
