@@ -114,7 +114,7 @@ function sanitizeHealthSnapshot(input) {
   const source = input?.data && typeof input.data === "object" ? input.data : input;
   if (!source || typeof source !== "object" || Array.isArray(source)) throw new Error("Invalid health snapshot");
   const date = String(source.date || "");
-  if (!/^\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(Date.parse(date + "T00:00:00Z"))) throw new Error("日付はYYYY-MM-DD形式で指定してください。");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date + "T00:00:00Z"))) throw new Error("日付はYYYY-MM-DD形式で指定してください。");
   const output = { date, updatedAt: new Date().toISOString(), source: "Apple Health / Mi Fitness" };
   const ranges = {
     steps: [0, 200000], walkingDistanceKm: [0, 300], cyclingDistanceKm: [0, 500],
@@ -152,7 +152,7 @@ function sanitizeHealthSnapshot(input) {
 function syntropyDateKey(value) {
   if (!value) return "";
   const text = String(value);
-  if (/^\d{4}-\\d{2}-\\d{2}$/.test(text)) return text;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
   const date = new Date(text);
   if (!Number.isFinite(date.getTime())) return "";
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
@@ -402,7 +402,7 @@ export default {
       try {
         const from = url.searchParams.get("from") || new Date(Date.now() - 364 * 86400000).toISOString().slice(0, 10);
         const to = url.searchParams.get("to") || new Date().toISOString().slice(0, 10);
-        if (!/^\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) return json({ error: "Invalid date range" }, 400);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) return json({ error: "Invalid date range" }, 400);
         const result = await env.DB.prepare("SELECT payload_json FROM health_snapshots WHERE date >= ? AND date <= ? ORDER BY date DESC LIMIT 365").bind(from, to).all();
         const snapshots = (result.results || []).map(row => { try { return JSON.parse(row.payload_json); } catch { return null; } }).filter(Boolean);
         return json({ ok: true, snapshots, count: snapshots.length, fetchedAt: new Date().toISOString() }, 200);
@@ -460,7 +460,7 @@ export default {
           const conditions = [];
           const bindings = [];
           if (type && allowedTypes.includes(type)) { conditions.push("type = ?"); bindings.push(type); }
-          if (updatedAfter && /^\d{4}-\\d{2}-\\d{2}T/.test(updatedAfter)) { conditions.push("updated_at > ?"); bindings.push(updatedAfter); }
+          if (updatedAfter && /^\d{4}-\d{2}-\d{2}T/.test(updatedAfter)) { conditions.push("updated_at > ?"); bindings.push(updatedAfter); }
           conditions.push("status = 'active'");
           query += " WHERE " + conditions.join(" AND ") + " ORDER BY importance DESC, updated_at DESC LIMIT ? OFFSET ?";
           bindings.push(limit, offset);
