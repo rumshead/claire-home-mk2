@@ -11,7 +11,7 @@ The current route is:
 3. Shortcuts opens CLAIRE HOME with a URL fragment named `#health-sync=`.
 4. CLAIRE HOME removes the fragment and saves the daily snapshot in this browser's local storage.
 
-No health records are sent to the Cloudflare Worker, Workers AI, GitHub, or an external API by this flow. The user must create the Shortcut and grant Health permissions once; an app or website cannot silently create that automation or grant those permissions.
+No health records are sent to the Cloudflare Worker, Workers AI, GitHub, or an external API by this flow. The user must create the Shortcut and grant Health permissions once; an app or website cannot silently create that automation or grant those permissions. **Important iOS limitation:** a Home Screen web app has a separate localStorage container from Safari. The Shortcuts `Open URLs` action opens the Safari context, so this local-only handoff does not update the installed Home Screen app. It is suitable only when CLAIRE HOME is used in the same Safari context. Updating the installed PWA automatically requires a private D1 cloud-sync route and the owner's explicit consent to upload health records.
 
 ## Supported daily fields
 
