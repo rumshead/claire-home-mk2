@@ -4,7 +4,7 @@ A personal-space PWA for daily life, health, food discoveries, personal projects
 
 ## Main spaces
 - **Home** — the landing page and quick access to personal areas.
-- **Health** — local Apple Health / Fitness import, activity summaries, and the latest seven workout rows.
+- **Health** — local Apple Health / Fitness import, daily activity summaries retained for up to 365 days, and the latest seven workout rows. An optional iPhone Shortcuts handoff can run daily; setup guide: `health-setup.html`.
 - **Gourmet Log** — a local restaurant journal with photos, visit date, area, cuisine, budget, rating, dishes, drinks, wine, revisit flag, notes, and search.
 - **Projects** — personal projects and archives.
 - **Memory** — user-curated structured memories and ordinary notes, with explicit synchronization to the private D1 store.
