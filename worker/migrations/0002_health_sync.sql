@@ -1,4 +1,4 @@
--- CLAIRE HOME private health records and scoped iPhone Shortcut tokens.
+-- CLAIRE HOME private health records and scoped iPhone sync tokens.
 -- Apply to the existing claire-home-memory D1 database.
 -- Health records are never added to knowledge_items and are not sent to Workers AI.
 
